@@ -1,5 +1,6 @@
 import * as afgh from '../crypto/afgh';
 import * as bbs98 from '../crypto/bbs98';
+import { utf8 } from '../crypto/kem';
 import {
   bytesToHex,
   g1ToBytes,
@@ -201,7 +202,10 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
     }
     setStep(4);
     showLedger('decrypted');
-    const match = got === typed;
+    const sent = utf8.encode(typed);
+    const received = utf8.encode(got ?? '');
+    const match = got !== null && sent.length === received.length &&
+      sent.every((byte, i) => byte === received[i]);
     replace(
       out,
       el('div', { class: 'grid-2' }, [
@@ -218,9 +222,11 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
         ? verdict(
             'pass',
             'Byte-for-byte identical',
-            `${typed.length} characters in, ${(got ?? '').length} characters out, compared on the page rather than asserted. Bob has read a message that was never encrypted to him, and the proxy never held it.`
+            `${sent.length} UTF-8 bytes in, ${received.length} UTF-8 bytes out. Every byte matches. Bob has read a message that was never encrypted to him, and the proxy never held it.`
           )
-        : verdict('fail', 'Bob could not read it', 'The AEAD tag rejected. No plaintext is returned unauthenticated.')
+        : got === null
+          ? verdict('fail', 'Bob could not read it', 'Decryption failed. No plaintext was returned.')
+          : verdict('fail', 'The decoded message differs', 'Decryption succeeded, but the displayed UTF-8 bytes differ from the input.')
     );
   }
 

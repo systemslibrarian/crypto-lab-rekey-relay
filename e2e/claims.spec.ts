@@ -718,3 +718,21 @@ test('exactly one h1, and the head metadata matches the lab', async ({ page }) =
     'So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31'
   );
 });
+
+test('both ordinary relays preserve the entered UTF-8 bytes', async ({ page }) => {
+  await boot(page);
+  const message = '\uFEFF é🔐 ';
+  for (const scheme of ['BBS98', 'AFGH'] as const) {
+    await switchScheme(page, scheme);
+    await page.locator('#relay-msg').fill(message);
+    for (const name of [/Alice encrypts/, /Alice issues rk/, /Proxy transforms/, /Bob decrypts/]) {
+      await page.getByRole('button', { name }).click();
+    }
+    const panel = page.locator('#panel-relay');
+    expect(await panel.locator('.bytes-same').textContent()).toBe(message);
+    const length = Buffer.byteLength(message, 'utf8');
+    await expect(panel.locator('.verdict-pass')).toContainText(
+      `${length} UTF-8 bytes in, ${length} UTF-8 bytes out`
+    );
+  }
+});

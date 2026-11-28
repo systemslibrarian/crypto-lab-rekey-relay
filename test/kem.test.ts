@@ -58,7 +58,7 @@ describe('KEM/DEM bridge', () => {
 
   it('round-trips arbitrary UTF-8 including multi-byte characters', async () => {
     const dek = await deriveDek(gtToBytes(randomGT().element), 'afgh');
-    const msg = 'multibyte: ancient Greek, Japanese, and a trailing tab\t';
+    const msg = '\uFEFF  Ἑλλάς 日本 🔐\0\t';
     const s = await seal(dek, utf8.encode(msg), new Uint8Array(0));
     expect(utf8.decode((await open(dek, s, new Uint8Array(0)))!)).toBe(msg);
   });

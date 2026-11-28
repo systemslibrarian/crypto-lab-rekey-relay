@@ -119,5 +119,5 @@ function toBuffer(view: Uint8Array): ArrayBuffer {
 
 export const utf8 = {
   encode: (s: string): Uint8Array => new TextEncoder().encode(s),
-  decode: (b: Uint8Array): string => new TextDecoder().decode(b),
+  decode: (b: Uint8Array): string => new TextDecoder('utf-8', { ignoreBOM: true }).decode(b),
 };

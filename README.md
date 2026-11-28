@@ -194,12 +194,12 @@ Measured in Chromium on a 2023 Apple laptop, averaged over repeated runs after w
 | BBS98 re-encrypt | ~1 ms | one G1 scalar multiplication, and nothing else |
 | BBS98 decrypt | ~2 ms | one G1 multiplication, one subtraction, HKDF + AES-GCM |
 | BBS98 encrypt | ~4 ms | three G1 multiplications plus the hybrid layer |
-| AFGH keygen | ~7 ms | one G1 multiply, one G2 multiply, one GT exponentiation |
+| AFGH keygen | ~7 ms | one G2 scalar multiplication and one GT exponentiation |
 | AFGH re-encrypt | ~7 ms | exactly one pairing |
 | AFGH level-2 encrypt | ~12 ms | one G1 multiply plus two GT exponentiations |
 | AFGH level-2 decrypt | ~12 ms | one pairing plus one GT exponentiation |
 | AFGH level-1 decrypt | ~12 ms | one GT exponentiation; no pairing |
-| one BLS12-381 pairing | ~7 ms | the floor under every AFGH operation |
+| one BLS12-381 pairing | ~7 ms | reference timing for operations that call the pairing |
 
 BBS98 is roughly three to ten times faster than AFGH per operation, and gives up the delegator's private key to a single collusion. That is the trade in one line.
 
