@@ -56,6 +56,10 @@ interface RelayState {
 
 export function renderRelay(lab: Lab, host: HTMLElement): void {
   const state: RelayState = {};
+  // Every awaited operation is a candidate to finish after the learner has
+  // edited or reset the exercise.  The generation makes that old completion
+  // ineligible to commit UI or state.
+  let generation = 0;
 
   const msg = el('textarea', {
     id: 'relay-msg',
@@ -106,6 +110,7 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
   }
 
   function reset(reason: 'fresh' | 'retired' = 'fresh'): void {
+    generation += 1;
     delete state.ct;
     delete state.hopped;
     delete state.bbsRk;
@@ -122,10 +127,14 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
 
   async function encrypt(): Promise<void> {
     const text = msg.value;
-    state.ct =
-      lab.scheme === 'bbs98'
+    const scheme = lab.scheme;
+    const operation = ++generation;
+    const ct =
+      scheme === 'bbs98'
         ? await bbs98.encrypt(lab.bbs('Alice'), text)
         : await afgh.encryptLevel2(afgh.publicKey(lab.afgh('Alice')), text);
+    if (operation !== generation || msg.value !== text || lab.scheme !== scheme) return;
+    state.ct = ct;
     delete state.hopped;
     setStep(1);
     showLedger('encrypted');
@@ -192,14 +201,23 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
 
   async function read(): Promise<void> {
     if (!state.hopped) return;
+    const operation = generation;
+    const hopped = state.hopped;
+    const scheme = lab.scheme;
     const typed = msg.value;
     let got: string | null = null;
-    if (state.hopped.scheme === 'bbs98') {
-      got = await bbs98.decrypt(lab.bbs('Bob'), state.hopped);
+    if (hopped.scheme === 'bbs98') {
+      got = await bbs98.decrypt(lab.bbs('Bob'), hopped);
     } else {
-      const r = await afgh.decrypt(lab.afgh('Bob'), state.hopped as AfghCiphertext);
+      const r = await afgh.decrypt(lab.afgh('Bob'), hopped as AfghCiphertext);
       got = r.ok ? r.value : null;
     }
+    if (
+      operation !== generation ||
+      state.hopped !== hopped ||
+      msg.value !== typed ||
+      lab.scheme !== scheme
+    ) return;
     setStep(4);
     showLedger('decrypted');
     const sent = utf8.encode(typed);

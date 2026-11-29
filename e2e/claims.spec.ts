@@ -587,6 +587,52 @@ test('editing the message retires the verdict AND says it was retired', async ({
   await expect(page.getByRole('button', { name: /Proxy transforms/ })).toBeDisabled();
 });
 
+test('late WebCrypto completions cannot restore evidence retired by edit or reset', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const original = SubtleCrypto.prototype.encrypt;
+    SubtleCrypto.prototype.encrypt = async function (...args) {
+      const result = await original.apply(this, args);
+      await new Promise<void>((resolve) => {
+        (window as unknown as { releaseEncrypt: () => void }).releaseEncrypt = resolve;
+      });
+      return result;
+    };
+  });
+  await boot(page);
+
+  await page.getByRole('button', { name: /Alice encrypts/ }).click();
+  await expect.poll(() => page.evaluate(() => typeof (window as unknown as { releaseEncrypt?: unknown }).releaseEncrypt)).toBe('function');
+  await page.fill('#relay-msg', 'new draft while encryption is pending');
+  await page.evaluate(() => (window as unknown as { releaseEncrypt: () => void }).releaseEncrypt());
+  await expect(page.locator('#panel-relay .step-note').first()).toContainText('RETIRED');
+  await expect(page.locator('#panel-relay .verdict-pass')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Alice issues rk/ })).toBeDisabled();
+
+  await page.evaluate(() => {
+    const original = SubtleCrypto.prototype.decrypt;
+    SubtleCrypto.prototype.decrypt = async function (...args) {
+      const result = await original.apply(this, args);
+      await new Promise<void>((resolve) => {
+        (window as unknown as { releaseDecrypt: () => void }).releaseDecrypt = resolve;
+      });
+      return result;
+    };
+  });
+  await page.getByRole('button', { name: /Alice encrypts/ }).click();
+  await page.evaluate(() => (window as unknown as { releaseEncrypt: () => void }).releaseEncrypt());
+  await page.getByRole('button', { name: /Alice issues rk/ }).click();
+  await page.getByRole('button', { name: /Proxy transforms/ }).click();
+  await page.getByRole('button', { name: /Bob decrypts/ }).click();
+  await expect.poll(() => page.evaluate(() => typeof (window as unknown as { releaseDecrypt?: unknown }).releaseDecrypt)).toBe('function');
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await page.evaluate(() => (window as unknown as { releaseDecrypt: () => void }).releaseDecrypt());
+  await expect(page.locator('#panel-relay .step-note').first()).toContainText('Nothing has been encrypted yet');
+  await expect(page.locator('#panel-relay .verdict-pass')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Bob decrypts/ })).toBeDisabled();
+});
+
 test('NO-OP GUARD: re-entering the same message does not retire a fresh verdict', async ({
   page,
 }) => {
