@@ -409,7 +409,7 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
         'Both schemes encrypt a GROUP ELEMENT, not a string. BBS98’s plaintext slot holds a point in G1; AFGH’s holds an element of GT. That is how both papers are written, and it is not a limitation worth hiding — it is why every real deployment of public-key encryption is hybrid.'
       ),
       p(
-        'So this page does what a deployment does. The scheme carries a random group element M, HKDF-SHA-256 turns M’s canonical encoding into a 256-bit key, and AES-256-GCM encrypts your actual text under it. Both halves are WebCrypto, so the RFC 5869 and GCM test vectors on the Vectors tab apply to exactly this code path.'
+        'So this page does what a deployment does. The scheme carries a random group element M, HKDF-SHA-256 turns M’s canonical encoding into a 256-bit key, and AES-256-GCM encrypts your actual text under it. The Vectors tab checks the same WebCrypto HKDF and AES-GCM primitives. The relay wrapper is covered separately by round trips because it also supplies scheme-specific salt and information, generates the IV, binds application AAD, and performs authenticated opening.'
       ),
       p(
         'The AEAD is bound with additional authenticated data to the one ciphertext component the proxy must never touch, so tampering with it surfaces as an authentication failure rather than as a wrong plaintext. To be precise about how much that buys: in both of these schemes that component is also the one the key is derived from, so altering it would break decryption anyway. The binding is defence in depth, not the mechanism — and saying otherwise would be exactly the kind of claim this page is supposed to check rather than assert.'

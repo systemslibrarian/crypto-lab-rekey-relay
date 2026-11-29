@@ -10,10 +10,10 @@ import type { Lab } from './lab';
  * hands the proxy is journalled here, in the order it arrived, as the bytes the
  * proxy actually saw.
  *
- * The line that matters is the last one. "Plaintext bytes seen" is not a
- * constant: it is the result of searching every recorded byte array for the
- * message currently in the Relay tab's textarea. If the demo were lying, that
- * search would find it and the panel would say so in those words.
+ * The last line searches every recorded byte array for the UTF-8 byte sequence
+ * currently in the Relay textarea. It reports an occurrence, not a semantic
+ * classification: unrelated binary fields can contain the same bytes by
+ * chance, especially for short messages.
  */
 
 export function renderProxyView(lab: Lab, host: HTMLElement): HTMLElement {
@@ -47,21 +47,21 @@ export function renderProxyView(lab: Lab, host: HTMLElement): HTMLElement {
         el('span', { text: `${bytes} bytes handled · ` }),
         el('span', {
           class: `pill ${hit ? 'pill-bad' : 'pill-ok'}`,
-          text: hit ? 'PLAINTEXT FOUND' : 'plaintext bytes found: 0',
+          text: hit ? 'MESSAGE BYTES OCCUR' : 'message-byte occurrences: 0',
         }),
       ]),
       hit
         ? verdict(
             'alarm',
-            'The proxy is holding your message',
-            `Found at journal entry ${hit.seq}, field "${hit.field}", offset ${hit.offset}. If you are seeing this, the demo is not doing what it says.`
+            'The message byte sequence occurs in the proxy journal',
+            `Found at journal entry ${hit.seq}, field "${hit.field}", offset ${hit.offset}. This raw byte match is a warning, not proof that the proxy learned or semantically holds the plaintext: unrelated binary data can contain the same sequence by chance, especially for short messages.`
           )
         : el('p', {
             class: 'hint',
             text:
               entries.length === 0
                 ? 'Nothing yet. Run a step on any tab and it will appear here.'
-                : 'That number is a search over every byte array above for the exact message in the Relay tab, not a fixed label.',
+                : 'That number is a raw search over every byte array above for the exact UTF-8 sequence in the Relay tab. Zero means no occurrence was found; it is not a general secrecy proof.',
           })
     );
 

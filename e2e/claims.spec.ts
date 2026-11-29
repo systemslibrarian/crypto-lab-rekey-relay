@@ -232,7 +232,8 @@ test('the plaintext never appears in anything the page printed — with a positi
   expect(printed).toContain(c1.slice(0, 40));
 
   // And the page's own claim agrees with the independent search.
-  await expect(page.locator('.proxyview .pill-ok')).toContainText('plaintext bytes found: 0');
+  await expect(page.locator('.proxyview .pill-ok')).toContainText('message-byte occurrences: 0');
+  await expect(page.locator('.proxyview .hint').last()).toContainText('not a general secrecy proof');
 });
 
 test('the message half is byte-identical across the hop, and the label is not decorative', async ({
@@ -567,6 +568,7 @@ test('the vectors summary count matches the rows it is counting', async ({ page 
   expect(await page.locator('#panel-vectors .pill-ok').count()).toBe(totalPassing);
   expect(await page.locator('#panel-vectors .kat-fail').count()).toBe(0);
   expect(totalPassing).toBe(totalClaimed);
+  await expect(page.locator('#panel-vectors .intro')).toContainText('They do not run the relay wrapper itself');
 });
 
 // ── Retirement, and the no-op guard ───────────────────────────────────────

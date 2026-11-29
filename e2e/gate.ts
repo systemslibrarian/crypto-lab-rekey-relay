@@ -344,7 +344,7 @@ export async function boot(page: Page, theme: 'dark'): Promise<void> {
 
   // ── The persistent proxy panel, in its empty state ──────────────────────
   await expect(page.locator('.proxyview')).toHaveCount(1);
-  await expect(page.locator('.proxyview .pill-ok')).toContainText('plaintext bytes found: 0');
+  await expect(page.locator('.proxyview .pill-ok')).toContainText('message-byte occurrences: 0');
 
   // ── Disclosures ship shut ───────────────────────────────────────────────
   await expect(page.locator('details[open]')).toHaveCount(0);
@@ -967,7 +967,7 @@ export async function driveAllStates(page: Page, label: string): Promise<void> {
 
   // ── A fresh cast, which clears the proxy and every panel ────────────────
   await page.getByRole('button', { name: 'New keys for everyone' }).click();
-  await expect(page.locator('.proxyview .pill-ok')).toContainText('plaintext bytes found: 0');
+  await expect(page.locator('.proxyview .pill-ok')).toContainText('message-byte occurrences: 0');
   await scanAt('every key regenerated and the proxy record cleared');
 
   // ── Vectors ─────────────────────────────────────────────────────────────
