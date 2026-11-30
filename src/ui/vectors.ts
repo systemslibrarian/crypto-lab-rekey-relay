@@ -59,7 +59,7 @@ export function renderVectors(host: HTMLElement): void {
   intro.appendChild(h3('Checked here, in your browser, right now'));
   intro.appendChild(
     p(
-      'Everything on this page rests on three standardized pieces: the BLS12-381 curve, HKDF-SHA-256, and AES-256-GCM. The rows below exercise the same @noble/curves arithmetic and direct WebCrypto primitives the demo uses. They do not run the relay wrapper itself: its scheme-specific salt and information, generated IV, application AAD and authenticated opening are covered by separate wrapper-level round trips.'
+      'Everything on this page rests on three standardized pieces: the BLS12-381 curve, HKDF-SHA-256, and AES-256-GCM. The rows below exercise the same @noble/curves arithmetic and direct WebCrypto primitives the demo uses. They do not run the relay wrapper itself: its fixed published extract salt, scheme-specific expand info, generated IV, application AAD and authenticated opening are covered by separate wrapper-level round trips.'
     )
   );
   intro.appendChild(

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { deriveDek, open, seal, utf8 } from '../src/crypto/kem';
 import { bytesToHex, g1, g1ToBytes, gtToBytes, randomGT, randomScalar } from '../src/crypto/group';
 
@@ -67,5 +67,41 @@ describe('KEM/DEM bridge', () => {
     const dek = await deriveDek(gtToBytes(randomGT().element), 'afgh');
     const s = await seal(dek, utf8.encode(''), new Uint8Array(0));
     expect(utf8.decode((await open(dek, s, new Uint8Array(0)))!)).toBe('');
+  });
+});
+
+/**
+ * Review follow-up alongside CL-REKEYRELAY-20261129-001.
+ *
+ * Three student-facing strings called the HKDF extract salt "scheme-specific".
+ * It is not: deriveDek passes one fixed published salt for both schemes and
+ * only `info` carries the scheme tag, exactly as kem.ts's own comment says.
+ * Pin the real construction so the copy cannot drift back to the old claim.
+ */
+describe('HKDF domain separation comes from info, not the salt', () => {
+  it('passes one shared extract salt and a scheme-specific expand info', async () => {
+    const dec = new TextDecoder();
+    const seen: { salt: string; info: string }[] = [];
+    const real = crypto.subtle.deriveBits.bind(crypto.subtle);
+    const spy = vi
+      .spyOn(crypto.subtle, 'deriveBits')
+      .mockImplementation((async (alg: unknown, key: CryptoKey, len: number) => {
+        const a = alg as { salt: Uint8Array; info: Uint8Array };
+        seen.push({ salt: dec.decode(a.salt), info: dec.decode(a.info) });
+        return real(alg as AlgorithmIdentifier, key, len);
+      }) as typeof crypto.subtle.deriveBits);
+
+    const seed = gtToBytes(randomGT().element);
+    await deriveDek(seed, 'bbs98');
+    await deriveDek(seed, 'afgh');
+    spy.mockRestore();
+
+    expect(seen).toHaveLength(2);
+    // Identical across schemes, so the salt is NOT scheme-specific.
+    expect(seen[0].salt).toBe(seen[1].salt);
+    // The info differs and names the scheme: that is where separation lives.
+    expect(seen[0].info).not.toBe(seen[1].info);
+    expect(seen[0].info).toContain('bbs98');
+    expect(seen[1].info).toContain('afgh');
   });
 });
