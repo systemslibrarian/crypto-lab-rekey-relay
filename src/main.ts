@@ -133,7 +133,7 @@ const tabButtons = new Map<string, HTMLButtonElement>();
 const panelHosts = new Map<string, HTMLDivElement>();
 const rendered = new Set<string>();
 
-for (const tab of TABS) {
+for (const [index, tab] of TABS.entries()) {
   const b = button(
     tab.label,
     () => {
@@ -145,10 +145,25 @@ for (const tab of TABS) {
       id: `tab-${tab.id}`,
       'aria-selected': false,
       'aria-controls': `panel-${tab.id}`,
+      tabindex: '-1',
     }
   );
   tabButtons.set(tab.id, b);
   tablist.appendChild(b);
+  b.addEventListener('keydown', (event) => {
+    let next: number;
+    switch (event.key) {
+      case 'ArrowLeft': next = (index + TABS.length - 1) % TABS.length; break;
+      case 'ArrowRight': next = (index + 1) % TABS.length; break;
+      case 'Home': next = 0; break;
+      case 'End': next = TABS.length - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    const nextTab = TABS[next]!.id;
+    setTabStop(nextTab);
+    tabButtons.get(nextTab)!.focus();
+  });
 
   const host = el('div', {
     id: `panel-${tab.id}`,
@@ -160,6 +175,12 @@ for (const tab of TABS) {
   panelHosts.set(tab.id, host);
   panels.appendChild(host);
 }
+
+tablist.addEventListener('focusout', (event) => {
+  if (!(event.relatedTarget instanceof Node) || !tablist.contains(event.relatedTarget)) {
+    setTabStop(activeId);
+  }
+});
 
 app.appendChild(el('nav', { 'aria-label': 'Exhibit tabs' }, [tablist]));
 const main = el('main', {}, [panels]);
@@ -210,8 +231,15 @@ document.body.appendChild(footer);
 
 let activeId = TABS[0]!.id;
 
+function setTabStop(id: string): void {
+  for (const [tabId, button] of tabButtons) {
+    button.tabIndex = tabId === id ? 0 : -1;
+  }
+}
+
 function activate(id: string): void {
   activeId = id;
+  setTabStop(id);
   for (const tab of TABS) {
     const selected = tab.id === id;
     tabButtons.get(tab.id)!.setAttribute('aria-selected', String(selected));

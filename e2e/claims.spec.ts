@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { bls12_381 as bls } from '@noble/curves/bls12-381.js';
 import { expect, test, type Page } from '@playwright/test';
 import { FAILURE_CODES } from '../src/crypto/types';
@@ -54,6 +55,35 @@ async function boot(page: Page): Promise<void> {
   page.setDefaultTimeout(20_000);
   await page.goto('.');
   await expect(page.locator('#panel-relay')).toBeVisible();
+}
+
+for (const width of [390, 1280]) {
+  test(`exhibit tabs use manual keyboard activation and one tab stop at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await boot(page);
+    const tabs = page.getByRole('tab');
+    const relay = tabs.first();
+    await relay.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(tabs.nth(1)).toBeFocused();
+    await expect(relay).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('[role="tab"][tabindex="0"]')).toHaveCount(1);
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('tabpanel')).toHaveAttribute('id', 'panel-relay');
+    await expect(page.getByRole('tabpanel')).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(relay).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    await expect(tabs.last()).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Space');
+    await expect(tabs.nth(4)).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tabpanel')).toContainText('creates one new ciphertext under a fresh key pair');
+    await expect(page.getByRole('button', { name: 'Rotate and encrypt one new message' })).toBeDisabled();
+    const { violations } = await new AxeBuilder({ page }).include('[role="tablist"]').include('#panel-undelegate')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(violations).toEqual([]);
+  });
 }
 
 /** The hex printed under a byte field with the given label prefix. */
@@ -743,9 +773,9 @@ test('revocation demonstrably fails, then rotation demonstrably works', async ({
     'Written the day after Alice revoked. Nobody should be able to read this.'
   );
 
-  await page.getByRole('button', { name: /the only way that works/ }).click();
+  await page.getByRole('button', { name: /Rotate and encrypt one new message/ }).click();
   await expect(page.locator('#panel-undelegate .verdict-pass')).toContainText(
-    'The stolen key is now worthless'
+    'The old key did not open this new ciphertext'
   );
 });
 

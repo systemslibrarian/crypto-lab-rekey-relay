@@ -54,9 +54,11 @@ AFGH is written for a *symmetric* pairing `e: G × G → GT`. BLS12-381 is Type-
 
 4. **Delegation Graph** — what the relay knows even though it never sees a message. Install edges by hand and watch the graph accumulate; under BBS98 a transitive-closure table shows the delegations the proxy can perform that nobody authorised. A second control demonstrates that a re-encryption is publicly *linkable* — the message half is byte-identical across the hop, so any passive observer can pair the input with the output.
 
-5. **Un-delegate** — the negative claim, run rather than stated. Delegate, relay, collude once, revoke, and then read a message written after the revocation. Ends with the only move that actually retires the capability: rotate the key and re-encrypt everything.
+5. **Un-delegate** — the negative claim, run rather than stated. Delegate, relay, collude once, revoke, and then read a message written after the revocation. The rotation check generates a new key pair, encrypts one new message and checks that the old capability cannot open that ciphertext. Existing ciphertexts are outside this check.
 
 6. **Vectors** — three tables, kept separate on purpose. Eight published specification vectors recomputed in your browser through the same code path the demo uses; two self-checks that no document supplies an answer for (pairing bilinearity, GT's order); and nine scheme transcription checks that run through `bbs98.ts` and `afgh.ts` rather than re-deriving the equations beside them. Green because a comparison came out equal just now, not because a badge was pasted in. The unit suite adds five more published vectors that need no interactive surface.
+
+In the exhibit tabs, use Left or Right Arrow to move focus and Enter or Space to open the focused exhibit. Tab moves from the tab list into the open panel.
 
 A **persistent proxy panel** sits below the tabs and never unmounts. It journals every byte the relay is handed, and its message-byte occurrence count searches that whole record for the UTF-8 sequence currently in the Relay textarea. A hit is a raw byte occurrence, not proof that the proxy semantically learned or holds the plaintext; unrelated binary fields can match by chance, especially for short messages.
 

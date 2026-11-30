@@ -48,7 +48,7 @@ export function renderUndelegate(lab: Lab, host: HTMLElement): void {
   const steps = el('div');
 
   const bRun = button('Try to un-delegate', () => void run(), { class: 'btn-danger' });
-  const bRotate = button('Do it the only way that works', () => void rotate(), { disabled: true });
+  const bRotate = button('Rotate and encrypt one new message', () => void rotate(), { disabled: true });
 
   const intro = card('intro');
   intro.appendChild(kicker('The negative claim'));
@@ -60,7 +60,7 @@ export function renderUndelegate(lab: Lab, host: HTMLElement): void {
   );
   intro.appendChild(
     p(
-      'This runs in five steps, all against the real schemes. Nothing here is a hypothetical.'
+      'This runs in five steps against the implemented schemes. The separate rotation check creates one new ciphertext under a fresh key pair. It leaves existing ciphertexts unchanged.'
     )
   );
   host.appendChild(intro);
@@ -198,7 +198,7 @@ export function renderUndelegate(lab: Lab, host: HTMLElement): void {
             'alarm',
             'The revocation revoked nothing',
             lab.scheme === 'bbs98'
-              ? 'Deleting rk stopped the proxy from doing the transform. It did not take back Alice’s private key, which is what the colluders actually walked away with. Every message she sends from now on is theirs, and there is no cryptographic operation available to her that changes that — only rotating to a new key pair and re-encrypting everything, which is the work proxy re-encryption was adopted to avoid.'
+              ? 'Deleting rk stopped the proxy from doing the transform. The old private key can still read ciphertexts encrypted under it, including new ones. Alice can encrypt future messages under a fresh key pair. Existing ciphertexts require a separate migration.'
               : 'Deleting rk stopped the proxy. It did not take back g2^a1, and g2^a1 opens level-2 ciphertexts without any proxy at all — including ones written after the revocation. AFGH is careful about this: the residue is bounded to the capability already delegated, but "bounded" and "withdrawn" are different words.'
           )
         : verdict('pass', 'Revocation held', 'Unexpected on this page — please report.')
@@ -207,7 +207,7 @@ export function renderUndelegate(lab: Lab, host: HTMLElement): void {
   }
 
   async function rotate(): Promise<void> {
-    const secret = 'Written after Alice rotated her key pair and re-encrypted everything.';
+    const secret = 'One new message written after Alice rotated her key pair.';
     if (lab.scheme === 'bbs98') {
       const old = lab.bbs('Alice');
       const rk = bbs98.rekeygen(old, lab.bbs('Bob'));
@@ -219,9 +219,9 @@ export function renderUndelegate(lab: Lab, host: HTMLElement): void {
         out,
         verdict(
           attempt === null ? 'pass' : 'alarm',
-          attempt === null ? 'The stolen key is now worthless' : 'Still readable — unexpected',
+          attempt === null ? 'The old key did not open this new ciphertext' : 'Still readable — unexpected',
           attempt === null
-            ? 'Alice generated a new key pair and re-encrypted her data under it. Within the two schemes on this page that is the only move that retires an already-issued capability — the schemes named in the disclosure above build revocation in from the start, at the cost of a trusted beacon or an interactive rekeygen, and even then only forward. Rotation costs exactly what proxy re-encryption exists to avoid: touching every ciphertext. It also has to be done for every delegation she ever issued, not just the compromised one, because she cannot tell which rk leaked.'
+            ? 'Alice generated a fresh key pair and encrypted one new message under it. Existing ciphertexts under the old key remain exposed to that key. A real archive migration would have to replace stored ciphertexts and update delegations that should continue. Previously exposed copies remain exposed.'
             : 'Please report.'
         )
       );
@@ -237,9 +237,9 @@ export function renderUndelegate(lab: Lab, host: HTMLElement): void {
       out,
       verdict(
         attempt === null ? 'pass' : 'alarm',
-        attempt === null ? 'The weak key is now worthless' : 'Still readable — unexpected',
+        attempt === null ? 'The old weak key did not open this new ciphertext' : 'Still readable — unexpected',
         attempt === null
-          ? 'A fresh a1 means a fresh Z^a1, and the old g2^a1 pairs against nothing useful. Same conclusion as BBS98 and the same cost: within this construction, every stored ciphertext has to be re-encrypted under the new key and every delegation reissued.'
+          ? 'Alice generated a fresh key pair and encrypted one new level-2 message. The old weak key can still open level-2 ciphertexts under the old key. Migrating an archive would require replacing the old ciphertexts and reissuing the delegations that should continue.'
           : 'Please report.'
       )
     );

@@ -886,9 +886,9 @@ export async function driveAllStates(page: Page, label: string): Promise<void> {
   );
   await scanAt('Un-delegate/BBS98: the five-step sequence, ending in the alarm');
 
-  await page.getByRole('button', { name: /the only way that works/ }).click();
+  await page.getByRole('button', { name: /Rotate and encrypt one new message/ }).click();
   await expect(page.locator('#panel-undelegate .verdict-pass')).toContainText(
-    'The stolen key is now worthless'
+    'The old key did not open this new ciphertext'
   );
   await scanAt('Un-delegate/BBS98: key rotation, the only move that works');
 
@@ -908,11 +908,11 @@ export async function driveAllStates(page: Page, label: string): Promise<void> {
   await expect(page.locator('#panel-undelegate .verdict-alarm')).toBeVisible();
   await scanAt('Un-delegate/AFGH: the weak key still reading after revocation');
 
-  await page.getByRole('button', { name: /the only way that works/ }).click();
+  await page.getByRole('button', { name: /Rotate and encrypt one new message/ }).click();
   await expect(page.locator('#panel-undelegate .verdict-pass')).toContainText(
-    'The weak key is now worthless'
+    'The old weak key did not open this new ciphertext'
   );
-  await scanAt('Un-delegate/AFGH: rotation retires the weak key');
+  await scanAt('Un-delegate/AFGH: old weak key cannot open the new ciphertext');
 
   // ── Collusion, under AFGH: the bounded residue ──────────────────────────
   await openTab(page, /Collusion/, '#panel-collusion');
