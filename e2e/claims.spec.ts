@@ -814,3 +814,17 @@ test('both ordinary relays preserve the entered UTF-8 bytes', async ({ page }) =
     );
   }
 });
+
+test('ordinary relay scopes its hybrid wrapper to the exhibit', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('./');
+  const heading = page.getByText('Why the message has to be wrapped in AES-GCM at all', { exact: true });
+  await heading.click();
+  const disclosure = heading.locator('..');
+  await expect(disclosure).toContainText('Your text is a byte string');
+  await expect(disclosure).toContainText('This wrapper is specific to the exhibit');
+  await expect(disclosure).toContainText('HPKE, specified in RFC 9180');
+  const axe = await new AxeBuilder({ page }).include('#panel-relay')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(axe.violations).toEqual([]);
+});

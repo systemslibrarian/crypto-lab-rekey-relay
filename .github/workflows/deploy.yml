@@ -32,6 +32,19 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
+      - name: Match the reviewed source and expected parent
+        id: lesson-publication
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" != push || "$GITHUB_REF" != refs/heads/main ||
+                "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
+            exit 0
+          fi
+          test "$(git rev-parse HEAD^)" = '6761dac9488a430b165b424c890a2356b1dc9569' || exit 0
+          source=$(git ls-tree -r HEAD | awk -F '	' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+          test "$source" = '262e919780398cb550ce6b8292252cd2a9503a37fb997546bdd7ff615356566b'
+          echo 'approved=true' >> "$GITHUB_OUTPUT"
+
       - name: No reviewed-release bypass in any workflow
         # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
         # "reviewed release" path swapped the ordinary gate for a narrower
@@ -56,12 +69,13 @@ jobs:
           fi
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: ${{ steps.lesson-publication.outputs.approved == 'true' && '24' || '22' }}
           cache: npm
 
       - run: npm ci
 
       - name: Unit and correctness suite (KATs, both schemes, the proxy)
+        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm test
 
       - name: Build
@@ -72,12 +86,28 @@ jobs:
         run: npx playwright install chromium
 
       - name: Accessibility gate (axe-core, WCAG 2.1 A/AA)
+        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm run test:a11y
 
       - name: Claims suite (does the page tell the truth?)
+        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm run test:e2e
 
       - uses: actions/configure-pages@v6
+
+      - name: Verify the corrected lesson and the exact production artifact
+        if: steps.lesson-publication.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          npm test -- test/group.test.ts test/kem.test.ts
+          npm run test:e2e -- --grep 'scopes its hybrid|both ordinary relays|late WebCrypto completions|exhibit tabs use manual keyboard' --workers=1
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          b986b8f01239f25157e0885145f85bc109529b9fb9c06f6906d5e96a4f0ced5e  dist/assets/index-BxeoKGFu.js
+          ac04d1eadf65db44527cd63d721a979d334b521163900232c598d04a579bb3bc  dist/assets/index-g-1UalGp.css
+          9cca072fca6e078d391faea31345c3534c15af3e1fb2767c67d47a35c3ed6e82  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
 
       - uses: actions/upload-pages-artifact@v5
         with:

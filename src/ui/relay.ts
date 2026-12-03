@@ -424,10 +424,10 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
     details(
       'Why the message has to be wrapped in AES-GCM at all',
       p(
-        'Both schemes encrypt a GROUP ELEMENT, not a string. BBS98’s plaintext slot holds a point in G1; AFGH’s holds an element of GT. That is how both papers are written, and it is not a limitation worth hiding — it is why every real deployment of public-key encryption is hybrid.'
+        'BBS98 takes a point in G1 as its plaintext and AFGH takes an element in GT. Your text is a byte string. This exhibit uses a hybrid design so that the relay scheme carries key material and a symmetric cipher handles your message bytes.'
       ),
       p(
-        'So this page does what a deployment does. The scheme carries a random group element M, HKDF-SHA-256 turns M’s canonical encoding into a 256-bit key, and AES-256-GCM encrypts your actual text under it. The Vectors tab checks the same WebCrypto HKDF and AES-GCM primitives. The relay wrapper is covered separately by round trips because it also supplies a fixed published extract salt and scheme-specific expand info, generates the IV, binds application AAD, and performs authenticated opening.'
+        'The scheme carries a random group element M. HKDF-SHA-256 derives a 256-bit key from the encoding of M, and AES-256-GCM encrypts the message bytes with that key. This wrapper is specific to the exhibit. HPKE, specified in RFC 9180, defines its own encapsulation, key schedule and wire inputs. The Vectors tab checks the same WebCrypto HKDF and AES-GCM primitives. The relay wrapper is covered separately by round trips because it also supplies a fixed published extract salt and scheme-specific expand info, generates the IV, binds application AAD, and performs authenticated opening.'
       ),
       p(
         'The AEAD is bound with additional authenticated data to the one ciphertext component the proxy must never touch, so tampering with it surfaces as an authentication failure rather than as a wrong plaintext. To be precise about how much that buys: in both of these schemes that component is also the one the key is derived from, so altering it would break decryption anyway. The binding is defence in depth, not the mechanism — and saying otherwise would be exactly the kind of claim this page is supposed to check rather than assert.'
