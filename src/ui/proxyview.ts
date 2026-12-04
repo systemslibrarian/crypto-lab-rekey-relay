@@ -34,21 +34,33 @@ export function renderProxyView(lab: Lab, host: HTMLElement): HTMLElement {
   const journal = scrollRegion('journal', 'Proxy journal, scrollable');
   section.appendChild(journal);
 
-  function render(): void {
-    const entries = lab.proxy.journal;
+  function renderSummary(): void {
+    const count = lab.proxy.journal.length;
     const needle = new TextEncoder().encode(lab.message);
-    const hit = lab.proxy.findPlaintextExposure(needle);
     const bytes = lab.proxy.bytesHandled();
+    const hit = lab.proxy.findPlaintextExposure(needle);
+    let label = 'message-byte occurrences: 0';
+    let style = 'pill-ok';
+    let explanation = 'The search found no match for the Relay input in the recorded byte fields. A zero count for this input and journal cannot establish secrecy.';
+    if (needle.length === 0) {
+      label = 'Search skipped';
+      style = '';
+      explanation = 'Enter a nonempty Relay message to search the journal for its UTF-8 bytes.';
+    } else if (bytes === 0) {
+      label = 'Search pending';
+      style = '';
+      explanation = 'The proxy has no recorded bytes to search. Run the relay to collect evidence.';
+    } else if (hit) {
+      label = 'MESSAGE BYTES OCCUR';
+      style = 'pill-bad';
+    }
 
     replace(
       summary,
       el('p', { class: 'exposure' }, [
-        el('span', { text: `${entries.length} journal entr${entries.length === 1 ? 'y' : 'ies'} · ` }),
+        el('span', { text: `${count} journal entr${count === 1 ? 'y' : 'ies'} · ` }),
         el('span', { text: `${bytes} bytes handled · ` }),
-        el('span', {
-          class: `pill ${hit ? 'pill-bad' : 'pill-ok'}`,
-          text: hit ? 'MESSAGE BYTES OCCUR' : 'message-byte occurrences: 0',
-        }),
+        el('span', { class: `pill ${style}`, text: label }),
       ]),
       hit
         ? verdict(
@@ -56,15 +68,13 @@ export function renderProxyView(lab: Lab, host: HTMLElement): HTMLElement {
             'The message byte sequence occurs in the proxy journal',
             `Found at journal entry ${hit.seq}, field "${hit.field}", offset ${hit.offset}. This raw byte match is a warning, not proof that the proxy learned or semantically holds the plaintext: unrelated binary data can contain the same sequence by chance, especially for short messages.`
           )
-        : el('p', {
-            class: 'hint',
-            text:
-              entries.length === 0
-                ? 'Nothing yet. Run a step on any tab and it will appear here.'
-                : 'That number is a raw search over every byte array above for the exact UTF-8 sequence in the Relay tab. Zero means no occurrence was found; it is not a general secrecy proof.',
-          })
+        : p(explanation, 'hint')
     );
+  }
 
+  function render(): void {
+    renderSummary();
+    const entries = lab.proxy.journal;
     replace(
       journal,
       entries.length === 0
@@ -98,6 +108,7 @@ export function renderProxyView(lab: Lab, host: HTMLElement): HTMLElement {
   }
 
   lab.onProxyChange(render);
+  lab.onMessageChange(renderSummary);
   render();
   host.appendChild(section);
   return section;

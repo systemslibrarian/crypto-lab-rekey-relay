@@ -263,7 +263,7 @@ test('the plaintext never appears in anything the page printed — with a positi
 
   // And the page's own claim agrees with the independent search.
   await expect(page.locator('.proxyview .pill-ok')).toContainText('message-byte occurrences: 0');
-  await expect(page.locator('.proxyview .hint').last()).toContainText('not a general secrecy proof');
+  await expect(page.locator('.proxyview .hint').last()).toContainText('cannot establish secrecy');
 });
 
 test('the message half is byte-identical across the hop, and the label is not decorative', async ({
@@ -575,6 +575,32 @@ test('the proxy journal entry count matches the rows it renders', async ({ page 
   expect(claimed).toBe(rendered);
   // Three: the key installed, the ciphertext in, the ciphertext out.
   expect(rendered).toBe(3);
+});
+
+test('the proxy search follows the current input and waits for journal evidence', async ({ page }) => {
+  await boot(page);
+  const message = page.locator('#relay-msg');
+  const summary = page.getByRole('status', { name: 'Proxy exposure summary' });
+  const marker = 'CLASSROOM-RELAY-RECORD-7310-UTF8-🔐';
+  await message.fill(marker);
+  await expect(summary).toContainText('Search pending');
+  await expect(summary).not.toContainText('message-byte occurrences: 0');
+
+  await page.getByRole('button', { name: /Alice encrypts/ }).click();
+  await page.getByRole('button', { name: /Alice issues rk/ }).click();
+  await page.getByRole('button', { name: /Proxy transforms/ }).click();
+  await expect(summary).toContainText('3 journal entries');
+  await expect(summary).toContainText('message-byte occurrences: 0');
+
+  await message.fill('');
+  await expect(summary).toContainText('Search skipped');
+  await expect(summary).not.toContainText('message-byte occurrences: 0');
+  await expect(summary).toContainText('3 journal entries');
+
+  await message.fill(marker);
+  await expect(summary).toContainText('message-byte occurrences: 0');
+  await expect(summary).toContainText('3 journal entries');
+  await expect(page.getByRole('button', { name: /Bob decrypts/ })).toBeDisabled();
 });
 
 test('the vectors summary count matches the rows it is counting', async ({ page }) => {

@@ -212,8 +212,8 @@ export class Proxy {
    * Search everything on record for a byte sequence.
    *
    * Returns the journal entry and offset of the first occurrence, or null. The
-   * page calls this with the learner's own message; a hit would mean the demo
-   * is lying, and the panel says so in those words.
+   * page calls this with the learner's own message. A hit establishes that
+   * the bytes occur in one field and may be a coincidence.
    */
   findPlaintextExposure(needle: Uint8Array): { seq: number; field: string; offset: number } | null {
     if (needle.length === 0) return null;

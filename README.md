@@ -62,7 +62,7 @@ In the exhibit tabs, use Left or Right Arrow to move focus and Enter or Space to
 
 The Relay result compares the before-and-after bytes of the message group element, AES-GCM nonce, ciphertext and tag. An ordinary round trip tests correctness for the displayed inputs.
 
-A **persistent proxy panel** sits below the tabs and never unmounts. It journals every byte the relay is handed, and its message-byte occurrence count searches that whole record for the UTF-8 sequence currently in the Relay textarea. A hit is a raw byte occurrence, not proof that the proxy semantically learned or holds the plaintext; unrelated binary fields can match by chance, especially for short messages.
+A **persistent proxy panel** sits below the tabs and never unmounts. Its byte search follows the current Relay input and checks each recorded field, including bytes beyond the journal's abbreviated display. An empty message skips the search, and a new journal shows a pending search until the proxy has recorded bytes. Editing the message preserves the journal and retires the ordinary relay result. Unrelated binary fields can match by chance, especially for short messages. A zero count for the current input and journal cannot establish secrecy.
 
 ---
 

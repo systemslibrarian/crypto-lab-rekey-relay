@@ -73,7 +73,7 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
   // change the value must not throw away a fresh result.
   msg.addEventListener('input', () => {
     if (msg.value === lab.message) return;
-    lab.message = msg.value;
+    lab.setMessage(msg.value);
     reset('retired');
   });
 

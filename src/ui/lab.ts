@@ -35,6 +35,7 @@ export class Lab {
   private bbsCast!: Record<Actor, Bbs98KeyPair>;
   private afghCast!: Record<Actor, AfghKeyPair>;
   private readonly schemeListeners: Listener[] = [];
+  private readonly messageListeners: Listener[] = [];
   private readonly proxyListeners: Listener[] = [];
 
   constructor() {
@@ -70,6 +71,15 @@ export class Lab {
 
   onSchemeChange(fn: Listener): void {
     this.schemeListeners.push(fn);
+  }
+
+  setMessage(message: string): void {
+    this.message = message;
+    for (const fn of this.messageListeners) fn();
+  }
+
+  onMessageChange(fn: Listener): void {
+    this.messageListeners.push(fn);
   }
 
   onProxyChange(fn: Listener): void {
