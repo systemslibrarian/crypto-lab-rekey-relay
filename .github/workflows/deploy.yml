@@ -61,25 +61,8 @@ jobs:
 
       - run: npm ci
 
-      - name: Confirm this reviewed lesson and release
-        id: lesson-scope
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
-             [[ "$(git rev-parse HEAD^)" == 'b52a1b08219d89ce8027db885cd456d30edbb5eb' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = '802c4161b0f18f90788e49b477dd721e300e742da6e10d67abe0ad364d02022a'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Standard unit tests
-        if: steps.lesson-scope.outputs.approved != 'true'
-        run: |
-          npm test
-      - name: Check reviewed lesson formulas and fixtures
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          npx --no-install vitest run test/proxy.test.ts -t 'plaintext bytes appear nowhere|same measurement|planted needle'
+      - name: Unit and correctness suite (KATs, both schemes, the proxy)
+        run: npm test
 
       - name: Build
         run: npm run build
@@ -88,23 +71,11 @@ jobs:
         # Never --with-deps. That apt step wedged 547 CI runs across this fleet.
         run: npx playwright install chromium
 
-      - name: Standard browser claims and accessibility
-        if: steps.lesson-scope.outputs.approved != 'true'
-        run: |
-          npm run test:a11y
-          npm run test:e2e
-      - name: Check the reviewed classroom paths and artifact checksum
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          npx --no-install playwright test --project=claims --workers=2 --grep 'proxy search follows|ordinary relays preserve|ordinary relay scopes|editing the message retires|the plaintext never appears'
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          d11d997e200666780195667a55f940ea8ffcb4ed6fe5a7ac1bba390eb95f500a  dist/assets/index-DdZDLy2S.js
-          ac04d1eadf65db44527cd63d721a979d334b521163900232c598d04a579bb3bc  dist/assets/index-g-1UalGp.css
-          79fddda2662aae6ffb8daddbab79e89fd0c7ed95f1fb09224f96fc8d2aa43754  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
+      - name: Accessibility gate (axe-core, WCAG 2.1 A/AA)
+        run: npm run test:a11y
+
+      - name: Claims suite (does the page tell the truth?)
+        run: npm run test:e2e
 
       - uses: actions/configure-pages@v6
 
