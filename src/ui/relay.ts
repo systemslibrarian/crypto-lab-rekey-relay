@@ -191,11 +191,17 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
     replace(
       out,
       ctFields(result.value, state.ct),
-      verdict(
-        'pass',
-        'Transformed — and the message half did not move',
-        'The two panes above are the ciphertext before and after. The message-carrying half is compared byte for byte, and it is identical. The proxy changed exactly one component, and that component carries no message.'
-      )
+      sameMessageFields(state.ct, result.value)
+        ? verdict(
+            'pass',
+            'Transformed — the message half did not move',
+            'The message group element, AES-GCM nonce, ciphertext and tag match the input byte for byte. The key half was transformed. In AFGH that half also changes group and the ciphertext becomes level 1.'
+          )
+        : verdict(
+            'fail',
+            'Message fields differ after transformation',
+            'At least one message field differs from the input. Compare the fields before treating this run as evidence of an unchanged message half.'
+          )
     );
   }
 
@@ -240,7 +246,7 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
         ? verdict(
             'pass',
             'Byte-for-byte identical',
-            `${sent.length} UTF-8 bytes in, ${received.length} UTF-8 bytes out. Every byte matches. Bob has read a message that was never encrypted to him, and the proxy never held it.`
+            `${sent.length} UTF-8 bytes in, ${received.length} UTF-8 bytes out. Every byte matches. Bob decrypted the message after the relay transformed the key half. This byte comparison checks the round trip.`
           )
         : got === null
           ? verdict('fail', 'Bob could not read it', 'Decryption failed. No plaintext was returned.')
@@ -457,7 +463,7 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
     callout(
       'scope',
       el('strong', { text: 'What the round trip does not prove. ' }),
-      'A working round trip is a correctness demonstration, not a security proof. It does not show that the proxy could not learn the plaintext by some other route, only that it did not hold it here. The security arguments are in the papers: semantic security under eDBDH for AFGH, and under DDH for the ElGamal structure BBS98 is built on. Neither paper claims CCA2 security, and neither makes any guarantee about deliberately malformed ciphertexts.'
+      'A working round trip is a correctness demonstration, not a security proof. The byte comparison checks the round trip. The proxy journal shows the fields handed to the relay in this run. The security arguments are in the papers: semantic security under eDBDH for AFGH, and under DDH for the ElGamal structure BBS98 is built on. Neither paper claims CCA2 security, and neither makes any guarantee about deliberately malformed ciphertexts.'
     )
   );
 
@@ -465,6 +471,27 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
 }
 
 // ── ciphertext rendering ───────────────────────────────────────────────────
+
+function sameMessageFields(before: AnyCiphertext, after: AnyCiphertext): boolean {
+  if (before.scheme !== after.scheme) return false;
+  const messageBytes = (ct: AnyCiphertext): Uint8Array =>
+    ct.scheme === 'bbs98' ? g1ToBytes(ct.c1) : gtToBytes(ct.beta);
+  const same = (a: Uint8Array, b: Uint8Array): boolean =>
+    a.length === b.length && a.every((byte, i) => byte === b[i]);
+  return same(messageBytes(before), messageBytes(after)) &&
+    same(before.payload.iv, after.payload.iv) && same(before.payload.ct, after.payload.ct);
+}
+
+function appendPayload(box: HTMLElement, ct: AnyCiphertext, before?: AnyCiphertext): void {
+  const fields = [
+    ['AES-GCM nonce', ct.payload.iv, before?.payload.iv],
+    ['AES-GCM ciphertext + tag', ct.payload.ct, before?.payload.ct],
+  ] as const;
+  for (const [name, data, previous] of fields) {
+    const hex = bytesToHex(data);
+    box.appendChild(byteField(name, hex, previous ? (bytesToHex(previous) === hex ? 'same' : 'diff') : undefined));
+  }
+}
 
 function ctFields(ct: AnyCiphertext, before?: AnyCiphertext): HTMLElement {
   const box = el('div');
@@ -478,13 +505,7 @@ function ctFields(ct: AnyCiphertext, before?: AnyCiphertext): HTMLElement {
     box.appendChild(
       byteField('c2 — key half (G1)', c2, prev ? (bytesToHex(g1ToBytes(prev.c2)) === c2 ? 'same' : 'diff') : undefined)
     );
-    box.appendChild(
-      byteField(
-        'AES-GCM ciphertext + tag',
-        bytesToHex(ct.payload.ct),
-        prev ? (bytesToHex(prev.payload.ct) === bytesToHex(ct.payload.ct) ? 'same' : 'diff') : undefined
-      )
-    );
+    appendPayload(box, ct, prev);
     return box;
   }
   const prev = before?.scheme === 'afgh' ? before : undefined;
@@ -510,13 +531,7 @@ function ctFields(ct: AnyCiphertext, before?: AnyCiphertext): HTMLElement {
           prev ? 'diff' : undefined
         )
   );
-  box.appendChild(
-    byteField(
-      'AES-GCM ciphertext + tag',
-      bytesToHex(ct.payload.ct),
-      prev ? (bytesToHex(prev.payload.ct) === bytesToHex(ct.payload.ct) ? 'same' : 'diff') : undefined
-    )
-  );
+  appendPayload(box, ct, prev);
   if (prev && prev.level === 2 && ct.level === 1) {
     box.appendChild(
       el('p', {

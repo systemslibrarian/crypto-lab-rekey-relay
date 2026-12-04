@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Browser demo of proxy re-encryption: a semi-trusted proxy transforms Alice's ciphertext into Bob's without learning the plaintext — BBS98 (broken by collusion) and AFGH (not) over real BLS12-381 pairings.",
+  "description": "Browser demo of proxy re-encryption: a semi-trusted proxy transforms Alice's ciphertext into Bob's without learning the plaintext — BBS98 and AFGH over real BLS12-381 pairings, with different consequences if the proxy and delegatee collude.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

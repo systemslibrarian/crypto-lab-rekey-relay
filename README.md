@@ -60,6 +60,8 @@ AFGH is written for a *symmetric* pairing `e: G × G → GT`. BLS12-381 is Type-
 
 In the exhibit tabs, use Left or Right Arrow to move focus and Enter or Space to open the focused exhibit. Tab moves from the tab list into the open panel.
 
+The Relay result compares the before-and-after bytes of the message group element, AES-GCM nonce, ciphertext and tag. An ordinary round trip tests correctness for the displayed inputs.
+
 A **persistent proxy panel** sits below the tabs and never unmounts. It journals every byte the relay is handed, and its message-byte occurrence count searches that whole record for the UTF-8 sequence currently in the Relay textarea. A hit is a raw byte occurrence, not proof that the proxy semantically learned or holds the plaintext; unrelated binary fields can match by chance, especially for short messages.
 
 ---

@@ -803,10 +803,20 @@ test('both ordinary relays preserve the entered UTF-8 bytes', async ({ page }) =
   for (const scheme of ['BBS98', 'AFGH'] as const) {
     await switchScheme(page, scheme);
     await page.locator('#relay-msg').fill(message);
-    for (const name of [/Alice encrypts/, /Alice issues rk/, /Proxy transforms/, /Bob decrypts/]) {
-      await page.getByRole('button', { name }).click();
-    }
     const panel = page.locator('#panel-relay');
+    const field = (name: string) => panel.locator('.field').filter({ hasText: name });
+    await page.getByRole('button', { name: /Alice encrypts/ }).click();
+    const nonce = await field('AES-GCM nonce').locator('.bytes').innerText();
+    const ciphertext = await field('AES-GCM ciphertext + tag').locator('.bytes').innerText();
+    expect(nonce).toMatch(/^[a-f0-9]{24}$/i);
+    expect(ciphertext.length / 2).toBe(Buffer.byteLength(message, 'utf8') + 16);
+    await page.getByRole('button', { name: /Alice issues rk/ }).click();
+    await page.getByRole('button', { name: /Proxy transforms/ }).click();
+    await expect(field('AES-GCM nonce').locator('.bytes')).toHaveText(nonce);
+    await expect(field('AES-GCM ciphertext + tag').locator('.bytes')).toHaveText(ciphertext);
+    await expect(field('AES-GCM nonce')).toContainText('BYTE-IDENTICAL');
+    await expect(panel.locator('.verdict-pass')).toContainText('match the input byte for byte');
+    await page.getByRole('button', { name: /Bob decrypts/ }).click();
     expect(await panel.locator('.bytes-same').textContent()).toBe(message);
     const length = Buffer.byteLength(message, 'utf8');
     await expect(panel.locator('.verdict-pass')).toContainText(
