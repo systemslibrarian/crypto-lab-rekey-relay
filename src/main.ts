@@ -54,14 +54,14 @@ const hero = el('div', { class: 'cl-hero' }, [
     }),
     el('p', {
       class: 'cl-hero-desc',
-      text: 'Watch a semi-trusted relay convert Alice’s ciphertext into Bob’s without ever holding the message — then make the relay and Bob collude, and divide Alice’s private key out of the re-encryption key in one step.',
+      text: 'Follow a relay that uses a delegation key to change who can open a ciphertext. Compare which encrypted fields change and how the two schemes differ if the relay and recipient collude.',
     }),
   ]),
   el('aside', { class: 'cl-hero-why', 'aria-label': 'Why it matters' }, [
     el('span', { class: 'cl-hero-why-label', text: 'WHY IT MATTERS' }),
     el('p', {
       class: 'cl-hero-why-text',
-      text: 'Every encrypted-storage product eventually needs to share a file with someone new, and the tempting shortcut is to hand the server a key. Proxy re-encryption is the principled alternative — and the first published scheme hands the delegator’s private key to anyone who colludes. Which construction you pick decides whether "share this file" also means "surrender your key".',
+      text: 'Sharing encrypted files gives the relay a specific job. The construction determines what the relay learns on its own and what can happen if the relay and the recipient pool what they know.',
     }),
   ]),
 ]);

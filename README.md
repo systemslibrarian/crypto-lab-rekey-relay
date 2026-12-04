@@ -1,6 +1,6 @@
 # Rekey Relay
 
-A browser demo of **proxy re-encryption**: a semi-trusted relay converts Alice's ciphertext into Bob's without ever holding the plaintext — and, in the construction everybody starts with, the relay and Bob together recover Alice's private key in one modular division.
+A browser demo of **proxy re-encryption**. In the ordinary relay exercise, the relay receives a delegation key and ciphertext, and transforms the ciphertext for a new recipient. Compare which fields change and how the security assumptions differ across the two schemes.
 
 **Live demo:** https://systemslibrarian.github.io/crypto-lab-rekey-relay/
 

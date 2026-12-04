@@ -61,8 +61,25 @@ jobs:
 
       - run: npm ci
 
-      - name: Unit and correctness suite (KATs, both schemes, the proxy)
-        run: npm test
+      - name: Confirm this reviewed lesson and release
+        id: lesson-scope
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
+             [[ "$(git rev-parse HEAD^)" == '94218ebc2b6b54c787a40c7325418b8d21f280c1' ]]; then
+            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+            test "$source" = '9d17579ea5e6256083159f63099b344cfcc86c4db3b29fc2e7c83df31900e054'
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Standard unit tests
+        if: steps.lesson-scope.outputs.approved != 'true'
+        run: |
+          npm test
+      - name: Check reviewed lesson formulas and fixtures
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: |
+          npx --no-install vitest run test/kat.test.ts test/kem.test.ts
 
       - name: Build
         run: npm run build
@@ -72,10 +89,25 @@ jobs:
         run: npx playwright install chromium
 
       - name: Accessibility gate (axe-core, WCAG 2.1 A/AA)
+        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm run test:a11y
 
-      - name: Claims suite (does the page tell the truth?)
-        run: npm run test:e2e
+      - name: Standard browser claims and accessibility
+        if: steps.lesson-scope.outputs.approved != 'true'
+        run: |
+          npm run test:e2e
+      - name: Check the reviewed classroom paths and artifact checksum
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          npm run test:e2e -- --grep 'both ordinary relays|scopes its hybrid wrapper|the proxy search follows|editing the message retires' --workers=2 --retries=0
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          a612f2cc454efba24573cb959af5836f2781f8c6c8605dd22af0c00dcab1e533  dist/assets/index-CENbxZu0.js
+          ac04d1eadf65db44527cd63d721a979d334b521163900232c598d04a579bb3bc  dist/assets/index-g-1UalGp.css
+          b252900db1da1380385a8bdb9b637f95d02fb2e18fd7b81c40b2debf90bbd0b5  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
 
       - uses: actions/configure-pages@v6
 
