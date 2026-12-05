@@ -52,7 +52,7 @@ AFGH is written for a *symmetric* pairing `e: G × G → GT`. BLS12-381 is Type-
 
 3. **One Hop** — the same ciphertext relayed down Alice → Bob → Carol → Dave. Under AFGH it stops after one hop with `ALREADY_REENCRYPTED`, because the key half is now in GT and no pairing consumes a GT element. Under BBS98 it never stops, and the proxy can *multiply two re-encryption keys together* to mint a delegation nobody issued. `WRONG_LEVEL` is reachable in both directions.
 
-4. **Delegation Graph** — what the relay knows even though it never sees a message. Install edges by hand and watch the graph accumulate; under BBS98 a transitive-closure table shows the delegations the proxy can perform that nobody authorised. A second control demonstrates that a re-encryption is publicly *linkable* — the message half is byte-identical across the hop, so any passive observer can pair the input with the output.
+4. **Delegation Graph** — which delegation endpoints the relay records. Install edges by hand and watch the graph accumulate; under BBS98 a transitive-closure table shows the delegations the proxy can perform that nobody authorised. A second control shows why the unchanged message-carrying ciphertext field can link records when an observer sees both sides of the relay. The match alone neither identifies the actors nor establishes plaintext secrecy.
 
 5. **Un-delegate** — the negative claim, run rather than stated. Delegate, relay, collude once, revoke, and then read a message written after the revocation. The rotation check generates a new key pair, encrypts one new message and checks that the old capability cannot open that ciphertext. Existing ciphertexts are outside this check.
 
@@ -106,7 +106,7 @@ Type a message, press the four relay buttons in order, and watch the exponent le
 
 **Nothing is non-transferable.** AFGH's table scores non-transferability "No" for every scheme in it, including their own, noting that no scheme achieves it. Once a colluding pair holds the residue they can pass it on.
 
-**Metadata.** The proxy always learns who delegates to whom. Worse, a re-encryption is publicly linkable by anyone: the message-carrying half is byte-identical before and after, so an observer pairs input to output with a string comparison, no proxy cooperation required. For many deployments that graph is the sensitive part.
+**Metadata.** This proxy is given the endpoints of installed delegations. The unchanged message-carrying ciphertext field can also link records for someone who observes both sides of a transform. Duplicate values make matching ambiguous and identities require additional evidence. For many deployments that graph is the sensitive part.
 
 **Transitivity, under BBS98.** `rk(A→B) · rk(B→C) = rk(A→C)`. The proxy composes delegations on its own. The original paper says so: *"The proxy relationship is necessarily transitive."*
 

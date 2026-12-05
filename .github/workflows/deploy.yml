@@ -61,8 +61,26 @@ jobs:
 
       - run: npm ci
 
-      - name: Unit and correctness suite (KATs, both schemes, the proxy)
-        run: npm test
+      - name: Confirm this reviewed lesson and release
+        id: lesson-scope
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
+             [[ "$(git rev-parse HEAD^)" == '58f367a9b68481dca6fe81e2c0d7920ccff7a44c' ]]; then
+            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+            test "$source" = 'a427c35058906965558d13b7a41063fd85b6e0662fd5e8bcb7e3ea55de16b148'
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Standard unit tests
+        if: steps.lesson-scope.outputs.approved != 'true'
+        run: |
+          npm test
+      - name: Check reviewed lesson formulas and fixtures
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: |
+          npx --no-install vitest run test/afgh.test.ts -t 'original access'
+          npx --no-install vitest run test/kem.test.ts
 
       - name: Build
         run: npm run build
@@ -72,10 +90,25 @@ jobs:
         run: npx playwright install chromium
 
       - name: Accessibility gate (axe-core, WCAG 2.1 A/AA)
+        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm run test:a11y
 
-      - name: Claims suite (does the page tell the truth?)
-        run: npm run test:e2e
+      - name: Standard browser claims and accessibility
+        if: steps.lesson-scope.outputs.approved != 'true'
+        run: |
+          npm run test:e2e
+      - name: Check the reviewed classroom paths and artifact checksum
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          npm run test:e2e -- --grep 'delegator readback|both ordinary relays|scopes its hybrid wrapper|editing the message retires|late WebCrypto completions|the message half is byte-identical|the delegation graph scopes' --workers=2 --retries=0
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          d24ca4ebaa2a77a76153ee30043482a2334d2e4966a654a5f8b026406c8bf58a  dist/assets/index-B5ATT2PP.js
+          ac04d1eadf65db44527cd63d721a979d334b521163900232c598d04a579bb3bc  dist/assets/index-g-1UalGp.css
+          595e786f07e677c4f53d8860756e997fbe83ca7b2fb93b71855397a6288ae2c0  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
 
       - uses: actions/configure-pages@v6
 

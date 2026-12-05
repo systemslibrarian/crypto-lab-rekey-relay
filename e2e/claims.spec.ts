@@ -295,6 +295,19 @@ test('the message half is byte-identical across the hop, and the label is not de
   await expect(keyField.locator('.tag-diff')).toHaveText('CHANGED');
 });
 
+test('the delegation graph scopes what matching bytes establish', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await boot(page);
+  await page.getByRole('tab', { name: /Delegation Graph/ }).click();
+  const graph = page.locator('#panel-graph');
+  await expect(graph).toContainText('A match identifies an unchanged field.');
+  await expect(graph).toContainText('Matching bytes alone cannot establish whether the relay learned the plaintext');
+  await expect(graph).toContainText('when several records share those bytes');
+  await expect(graph).toContainText('No delegations installed yet.');
+  const scan = await new AxeBuilder({ page }).include('#panel-graph').withTags(['wcag2a', 'wcag2aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('AFGH: the key half changes GROUP, and the page says so only when it does', async ({
   page,
 }) => {

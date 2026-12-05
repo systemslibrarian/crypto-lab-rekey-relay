@@ -48,15 +48,15 @@ export function renderGraph(lab: Lab, host: HTMLElement): void {
 
   const intro = card('intro');
   intro.appendChild(kicker('Act 5 — What the relay knows anyway'));
-  intro.appendChild(h3('No plaintext, and the whole org chart'));
+  intro.appendChild(h3('What the relay records about delegations'));
   intro.appendChild(
     p(
-      'Everything so far has been about the content the proxy never sees. Now look at what it holds instead. Every re-encryption key it stores is a statement — this person has granted that person read access — and it needs that statement to do its job at all. There is no version of this scheme where the relay is ignorant of the graph.'
+      'The ordinary transform receives ciphertext and a delegation key. This exhibit also gives the relay the names of the two actors on each installed delegation. Those recorded endpoints form the graph shown below.'
     )
   );
   intro.appendChild(
     p(
-      'For plenty of systems the graph IS the sensitive part. Which consultant reads which patient record. Which journalist opens which source’s drop. Which two firms are talking before the merger is announced. Encryption protects the message; it does not protect the fact of the relationship.'
+      'For plenty of systems the graph IS the sensitive part. Which consultant reads which patient record. Which journalist opens which source’s drop. Which two firms are talking before the merger is announced. The relationships can be sensitive even when message content stays private.'
     )
   );
   host.appendChild(intro);
@@ -87,10 +87,10 @@ export function renderGraph(lab: Lab, host: HTMLElement): void {
 
   const evidence = card();
   evidence.appendChild(kicker('The other leak'));
-  evidence.appendChild(h3('Anyone watching can link the before and the after'));
+  evidence.appendChild(h3('An unchanged ciphertext field can link two records'));
   evidence.appendChild(
     p(
-      'This one does not even need the proxy’s cooperation. Press the button: it encrypts, transforms, and prints the message-carrying half of both ciphertexts side by side. They are the same bytes. That is the property the Relay tab uses to prove the proxy never touched the message — and it is also what makes an input and its re-encrypted output trivially linkable by a passive observer.'
+      'This exercise encrypts a sample, transforms it, and compares the message-carrying ciphertext field before and after. A match identifies an unchanged field. It can help link observations if someone sees both sides of the relay. Matching bytes alone cannot establish whether the relay learned the plaintext or pick a unique pair when several records share those bytes.'
     )
   );
   evidence.appendChild(button('Show the link', () => void showLink(), { class: 'btn-primary' }));
@@ -107,7 +107,7 @@ export function renderGraph(lab: Lab, host: HTMLElement): void {
         'It can hide who is asking, with an anonymity network or a mixnet in front of the proxy, at the cost of latency and a much larger system. It can shard delegations across proxies that do not collude, which is a trust assumption rather than a cryptographic guarantee.'
       ),
       p(
-        'What it cannot do is run a proxy re-encryption service without the proxy learning the delegation graph. That is not an implementation gap; the re-encryption key IS the relationship, and the proxy has to hold it to transform anything.'
+        'This exhibit supplies the relay with the source and destination on each delegation it installs. Its graph reports those recorded relationships. Whether a deployment exposes the same identities depends on how it assigns and routes delegations.'
       )
     )
   );
@@ -284,7 +284,7 @@ function linkPanel(l1: string, v1: string, l2: string, v2: string): HTMLElement 
       ? verdict(
           'caution',
           'Identical — and that cuts both ways',
-          'This is the same byte comparison the Relay tab uses to show the proxy never touched the message. Read from the other side, it means an observer who saw the ciphertext go in and the ciphertext come out can pair them with a string comparison, and thereby learn that a delegation was exercised, when, and between which two stored objects. Both AFGH and BBS98 have this shape.'
+          'These bytes stayed the same in this transform. The Relay tab makes the same comparison. An observer who sees both sides can use the shared field as a clue to link records. Timing and actor identities require additional observations, and byte equality alone provides no evidence about who learned the plaintext.'
         )
       : verdict('fail', 'Not identical', 'Unexpected — please report.'),
   ]);
