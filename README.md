@@ -110,7 +110,7 @@ Type a message, press the four relay buttons in order, and watch the exponent le
 
 **Transitivity, under BBS98.** `rk(A→B) · rk(B→C) = rk(A→C)`. The proxy composes delegations on its own. The original paper says so: *"The proxy relationship is necessarily transitive."*
 
-**Original access, under AFGH.** After a re-encryption, the ciphertext belongs to Bob and Alice can no longer read it. AFGH score this property as achievable only with extra overhead — an additional retained term, which they note "may impact proxy invisibility". This lab ships the scheme as written, so the cost is visible rather than hidden behind a stored copy.
+**Original access.** After transformation, the check tries Alice's key against Bob's transformed copy. Alice can still decrypt a separately retained original. [AFGH, §2 and Table 1](https://www.ndss-symposium.org/wp-content/uploads/2017/09/Improved-Proxy-Re-Encryption-Schemes-with-Applications-to-Secure-Distributed-Storage-Kevin-Fu.pdf) describe original access as the ability to open the transformed copy. The paper explains how an extra ciphertext term can provide it in BBS and their pairing schemes, at a possible cost to proxy invisibility. This exhibit uses the base transformations.
 
 **Rogue key registration.** Neither scheme requires a proof of possession. If Mallory registers Carol's published `[b2]g2` as his own, `rk(A→Mallory)` is bit-identical to `rk(A→Carol)` — and *Carol*, not Mallory, is the one who can open the result. Key registration is out of scope for both papers' models; a deployment needs a proof of possession at registration.
 

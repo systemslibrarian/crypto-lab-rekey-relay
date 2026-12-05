@@ -88,15 +88,17 @@ describe('AFGH — round trips', () => {
     expect(gtToBytes(hopped.value.alpha).length).toBe(gtToBytes(native.alpha).length);
   });
 
-  it('original access: after the hop, Alice can no longer read her own ciphertext', async () => {
+  it("original access: Alice's original stays readable and Bob opens the transformed copy", async () => {
     expect(delegatorRetainsAccess()).toBe(false);
     const alice = keygen('Alice');
     const bob = keygen('Bob');
-    const hopped = reencrypt(await encryptLevel2(publicKey(alice), MSG), rekeygen(alice, publicKey(bob)));
+    const original = await encryptLevel2(publicKey(alice), MSG);
+    const hopped = reencrypt(original, rekeygen(alice, publicKey(bob)));
     expect(hopped.ok).toBe(true);
     if (!hopped.ok) return;
-    const out = await decrypt(alice, hopped.value);
-    expect(out.ok).toBe(false);
+    expect(await decrypt(alice, original)).toMatchObject({ ok: true, value: MSG });
+    expect(await decrypt(bob, hopped.value)).toMatchObject({ ok: true, value: MSG });
+    expect(await decrypt(alice, hopped.value)).toMatchObject({ ok: false });
   });
 });
 

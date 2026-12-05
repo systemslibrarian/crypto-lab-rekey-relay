@@ -864,3 +864,51 @@ test('ordinary relay scopes its hybrid wrapper to the exhibit', async ({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(axe.violations).toEqual([]);
 });
+
+test('the delegator readback is scoped to the transformed copy', async ({ page }) => {
+  await boot(page);
+  for (const scheme of ['BBS98', 'AFGH'] as const) {
+    await switchScheme(page, scheme);
+    await page.getByRole('button', { name: /Alice encrypts/ }).click();
+    await page.getByRole('button', { name: /Alice issues rk/ }).click();
+    await page.getByRole('button', { name: /Proxy transforms/ }).click();
+    await page.getByRole('button', { name: /Alice reads it after the hop/ }).click();
+    const result = page.locator('#panel-relay .verdict-caution');
+    await expect(result).toContainText('Alice could not open Bob’s transformed copy');
+    await expect(result).toContainText('Alice can still open an original ciphertext she kept');
+  }
+});
+
+test('late delegator readback cannot repaint a reset relay', async ({ page }) => {
+  await boot(page);
+  await page.getByRole('button', { name: /Alice encrypts/ }).click();
+  await page.getByRole('button', { name: /Alice issues rk/ }).click();
+  await page.getByRole('button', { name: /Proxy transforms/ }).click();
+  await page.evaluate(() => {
+    const decrypt = SubtleCrypto.prototype.decrypt;
+    SubtleCrypto.prototype.decrypt = async function (...args) {
+      try {
+        return await decrypt.apply(this, args);
+      } finally {
+        await new Promise<void>((resolve) => {
+          Object.assign(window, { finishDelegatorRead: resolve });
+        });
+      }
+    };
+  });
+
+  await page.getByRole('button', { name: /Alice reads it after the hop/ }).click();
+  await expect.poll(() => page.evaluate(() =>
+    typeof (window as typeof window & { finishDelegatorRead?: unknown }).finishDelegatorRead
+  )).toBe('function');
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await page.evaluate(async () => {
+    (window as typeof window & { finishDelegatorRead: () => void }).finishDelegatorRead();
+    await new Promise(requestAnimationFrame);
+  });
+
+  const panel = page.locator('#panel-relay');
+  await expect(panel.locator('.step-note').first()).toContainText('Nothing has been encrypted yet');
+  await expect(panel.locator('[aria-label="Relay result"]')).toBeEmpty();
+  await expect(page.getByRole('button', { name: /Alice reads it after the hop/ })).toBeDisabled();
+});

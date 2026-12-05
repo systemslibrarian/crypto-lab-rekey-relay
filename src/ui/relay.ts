@@ -306,25 +306,34 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
   }
 
   async function aliceAfter(): Promise<void> {
-    if (!state.hopped) return;
-    let got: string | null = null;
-    if (state.hopped.scheme === 'bbs98') {
-      got = await bbs98.decrypt(lab.bbs('Alice'), state.hopped);
+    const hopped = state.hopped;
+    if (!hopped) return;
+    const operation = generation;
+    const typed = msg.value;
+    let got: string | null;
+    if (hopped.scheme === 'bbs98') {
+      got = await bbs98.decrypt(lab.bbs('Alice'), hopped);
     } else {
-      const r = await afgh.decrypt(lab.afgh('Alice'), state.hopped as AfghCiphertext);
+      const r = await afgh.decrypt(lab.afgh('Alice'), hopped);
       got = r.ok ? r.value : null;
     }
+    if (
+      operation !== generation ||
+      state.hopped !== hopped ||
+      msg.value !== typed ||
+      lab.scheme !== hopped.scheme
+    ) return;
     replace(
       out,
       got === null
         ? verdict(
             'caution',
-            'Alice can no longer read her own ciphertext',
-            lab.scheme === 'bbs98'
-              ? 'The transform moved c2 from Alice’s key to Bob’s. There is only one ciphertext and it now belongs to Bob. Keeping the original is the storage system’s job, not the scheme’s.'
-              : 'AFGH call this "original access", and their own comparison table scores it as achievable only with extra overhead — an additional retained term. This lab ships the scheme as written, so the cost is visible instead of hidden behind a stored copy.'
+            'Alice could not open Bob’s transformed copy',
+            'Alice can still open an original ciphertext she kept. This check uses only Bob’s copy. ' +
+              'The AFGH paper calls the ability to open the transformed copy original access. ' +
+              'It describes an additional ciphertext term that can provide original access for these schemes.'
           )
-        : verdict('fail', 'Alice read it, which the scheme does not promise', 'Unexpected — please report.')
+        : verdict('fail', 'Alice unexpectedly opened Bob’s transformed copy', 'Please report this result.')
     );
   }
 
@@ -365,7 +374,7 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
   intro.appendChild(h3('Hand the courier a locked box, not the key'));
   intro.appendChild(
     p(
-      'Alice keeps encrypted files on a server that cannot decrypt them, because it does not have her key — that is the point of putting them there encrypted. Now she wants Bob to read one. The clumsy answers are to send Bob her private key, or to download, decrypt and re-encrypt everything herself. Proxy re-encryption is the third answer: she hands a semi-trusted relay one small value that lets it convert her ciphertext into Bob’s, and the relay learns nothing about what is inside.'
+      'Alice keeps encrypted files on a server that cannot decrypt them, because it does not have her key — that is the point of putting them there encrypted. Now she wants Bob to read one. The clumsy answers are to send Bob her private key, or to download, decrypt and re-encrypt everything herself. Proxy re-encryption is the third answer: she hands a semi-trusted relay one small value that lets it convert her ciphertext into Bob’s, without passing the plaintext through the relay in this exercise. The relay still sees the delegation and the ciphertexts.'
     )
   );
   intro.appendChild(
