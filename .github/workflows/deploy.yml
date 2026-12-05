@@ -61,26 +61,8 @@ jobs:
 
       - run: npm ci
 
-      - name: Confirm this reviewed lesson and release
-        id: lesson-scope
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
-             [[ "$(git rev-parse HEAD^)" == 'fdc7d008eaae604503f1a5b46ed0c36722a3fbf2' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = '5423770b80fb625fa27a10b6e4b3d2417358a75a295a2c1f9b34103134adecce'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Standard unit tests
-        if: steps.lesson-scope.outputs.approved != 'true'
-        run: |
-          npm test
-      - name: Check reviewed lesson formulas and fixtures
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          npx --no-install vitest run test/afgh.test.ts -t 'original access'
-          npx --no-install vitest run test/kem.test.ts
+      - name: Unit and correctness suite (KATs, both schemes, the proxy)
+        run: npm test
 
       - name: Build
         run: npm run build
@@ -90,25 +72,10 @@ jobs:
         run: npx playwright install chromium
 
       - name: Accessibility gate (axe-core, WCAG 2.1 A/AA)
-        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm run test:a11y
 
-      - name: Standard browser claims and accessibility
-        if: steps.lesson-scope.outputs.approved != 'true'
-        run: |
-          npm run test:e2e
-      - name: Check the reviewed classroom paths and artifact checksum
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          npm run test:e2e -- --grep 'delegator readback|both ordinary relays|scopes its hybrid wrapper|editing the message retires|late WebCrypto completions' --workers=2 --retries=0
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          05b4b8556b207a925d64897f16596cdf633cd7b3587b4ebfd31f91ee7499c97d  dist/assets/index-CLQC2Dq_.js
-          ac04d1eadf65db44527cd63d721a979d334b521163900232c598d04a579bb3bc  dist/assets/index-g-1UalGp.css
-          869eded00fb3dab9eb7556460ea0328aa20446523de9ca3f4ce6d2753854f212  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
+      - name: Claims suite (does the page tell the truth?)
+        run: npm run test:e2e
 
       - uses: actions/configure-pages@v6
 
