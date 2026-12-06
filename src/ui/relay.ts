@@ -454,7 +454,7 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
     details(
       'How AFGH was moved onto an asymmetric pairing',
       p(
-        'AFGH is written for a SYMMETRIC pairing, e: G × G → GT, where both arguments come from the same group. BLS12-381 is Type-3: e: G1 × G2 → GT, with no efficiently computable map between G1 and G2. So every element of the scheme has to be placed on one side or the other, and the placement is forced rather than chosen.'
+        'AFGH is written for a SYMMETRIC pairing, e: G × G → GT, where both arguments come from the same group. BLS12-381 is Type-3: e: G1 × G2 → GT, with no efficiently computable map between G1 and G2. A pairing call takes one element from each source group. The construction can assign its two source-group roles in either order.'
       ),
       p(
         'Three constraints settle it. First, re-encryption IS the pairing e(alpha, rk), so the level-2 ciphertext component and the re-encryption key must sit in OPPOSITE source groups. Second, the public key’s first component must live in GT rather than in a source group: publishing g2^a1 would publish the collusion weak key itself, and anyone holding the public key could then open every level-2 ciphertext — which is also why a1 and a2 have to be drawn independently. Third, efficiency breaks the remaining tie: alpha is emitted once per message and rk once per delegation, so alpha takes the cheaper 48-byte G1 and rk the 96-byte G2.'
@@ -463,7 +463,7 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
         'The mirror split — alpha in G2, rk in G1 — is algebraically just as valid; it costs 48 extra bytes on every ciphertext. Nothing about the exponents changes either way.'
       ),
       p(
-        'What this does NOT carry across for free is the security argument. AFGH prove their scheme under an extended decisional bilinear Diffie-Hellman assumption stated for the symmetric setting; the Type-3 analogues are the co-DBDH and SXDH family. The construction is faithful; the proof was written for a different pairing type, and that is worth saying out loud rather than glossing.'
+        'AFGH prove semantic security under an extended decisional bilinear Diffie-Hellman assumption (eDBDH) for the original symmetric-pairing scheme. The exhibit gives no security reduction for this Type-3 adaptation or its local message wrapper.'
       )
     )
   );

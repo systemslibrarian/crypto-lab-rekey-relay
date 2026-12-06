@@ -881,6 +881,12 @@ test('ordinary relay scopes its hybrid wrapper to the exhibit', async ({ page })
   await expect(disclosure).toContainText('Your text is a byte string');
   await expect(disclosure).toContainText('This wrapper is specific to the exhibit');
   await expect(disclosure).toContainText('HPKE, specified in RFC 9180');
+  const pairingHeading = page.getByText('How AFGH was moved onto an asymmetric pairing', { exact: true });
+  await pairingHeading.click();
+  const pairing = pairingHeading.locator('..');
+  await expect(pairing).toContainText('can assign its two source-group roles in either order');
+  await expect(pairing).toContainText('alpha takes the cheaper 48-byte G1 and rk the 96-byte G2');
+  await expect(pairing).toContainText('no security reduction for this Type-3 adaptation');
   const panel = page.locator('#panel-relay');
   await expect(panel).toContainText('under eDBDH for their original symmetric-pairing construction');
   await expect(panel).toContainText('BBS98 motivates its construction using the ElGamal setting');

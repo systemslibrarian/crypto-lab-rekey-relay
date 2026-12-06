@@ -20,8 +20,8 @@ import { bls12_381 as bls } from '@noble/curves/bls12-381.js';
  * pairing takes one argument from G1 and one from G2, and BLS12-381 is Type-3
  * — there is no efficiently computable homomorphism G1 -> G2. So the standard
  * "pair the two halves and compare" DDH distinguisher, which does break DDH in
- * a symmetric (Type-1) pairing group, has nothing to pair against. This is the
- * SXDH assumption, and it is what makes ElGamal (hence BBS98) sound in G1.
+ * a symmetric (Type-1) pairing group, has nothing to pair against. The exhibit assumes DDH
+ * hardness in G1 for ElGamal. SXDH assumes DDH hardness in both source groups.
  */
 export const Fr = bls.fields.Fr;
 export const Fp12 = bls.fields.Fp12;
