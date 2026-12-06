@@ -460,7 +460,7 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
         'Three constraints settle it. First, re-encryption IS the pairing e(alpha, rk), so the level-2 ciphertext component and the re-encryption key must sit in OPPOSITE source groups. Second, the public key’s first component must live in GT rather than in a source group: publishing g2^a1 would publish the collusion weak key itself, and anyone holding the public key could then open every level-2 ciphertext — which is also why a1 and a2 have to be drawn independently. Third, efficiency breaks the remaining tie: alpha is emitted once per message and rk once per delegation, so alpha takes the cheaper 48-byte G1 and rk the 96-byte G2.'
       ),
       p(
-        'The mirror split — alpha in G2, rk in G1 — is algebraically just as valid; it costs 48 extra bytes on every ciphertext. Nothing about the exponents changes either way.'
+        'The mirror assignment puts alpha in G2 and rk in G1. With these encodings it adds 48 bytes to each level-2 ciphertext and saves 48 bytes on each delegation key. The exponent equations are the same and the transformed key half stays in GT.'
       ),
       p(
         'AFGH prove semantic security under an extended decisional bilinear Diffie-Hellman assumption (eDBDH) for the original symmetric-pairing scheme. The exhibit gives no security reduction for this Type-3 adaptation or its local message wrapper.'
@@ -545,7 +545,7 @@ function ctFields(ct: AnyCiphertext, before?: AnyCiphertext): HTMLElement {
     box.appendChild(
       el('p', {
         class: 'step-note',
-        text: 'The key half also changed GROUP: 48 bytes in G1 became 576 bytes in GT. That is the one-way step.',
+        text: 'The key half moved from the 48-byte G1 encoding to the 576-byte GT encoding. The relay accepts level-2 inputs from the source groups, so this level-1 ciphertext cannot be relayed again.',
       })
     );
   }

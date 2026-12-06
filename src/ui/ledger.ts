@@ -222,8 +222,8 @@ export function ledgerCaption(scheme: Scheme, stage: Stage): string {
     return 'Bob’s own b⁻¹ cancels the b, leaving g^k — exactly the factor blinding M in the message half.';
   }
   if (stage === 'encrypted')
-    return 'The key half is g1^k alone: it carries no key material at all, which is what makes it re-encryptable.';
+    return 'The key half is g1^k and contains no sender secret exponent. This source-group element is the input to the relay pairing.';
   if (stage === 'transformed')
-    return 'The pairing fuses k with a1·b2 and lands the result in GT. That is a one-way step — nothing maps back out of GT, which is why there is no second hop.';
+    return 'The pairing combines k with a1·b2 and returns a level-1 result in GT. A further relay call requires a level-2 component in G1.';
   return 'Bob cancels the b2 he contributed, leaving Z^(a1·k) — exactly the factor blinding M in the message half.';
 }

@@ -863,6 +863,10 @@ test('both ordinary relays preserve the entered UTF-8 bytes', async ({ page }) =
     await expect(field('AES-GCM ciphertext + tag').locator('.bytes')).toHaveText(ciphertext);
     await expect(field('AES-GCM nonce')).toContainText('BYTE-IDENTICAL');
     await expect(panel.locator('.verdict-pass')).toContainText('match the input byte for byte');
+    if (scheme === 'AFGH') {
+      await expect(panel).toContainText('The relay accepts level-2 inputs from the source groups');
+      await expect(panel).toContainText('so this level-1 ciphertext cannot be relayed again');
+    }
     await page.getByRole('button', { name: /Bob decrypts/ }).click();
     expect(await panel.locator('.bytes-same').textContent()).toBe(message);
     const length = Buffer.byteLength(message, 'utf8');
@@ -886,6 +890,9 @@ test('ordinary relay scopes its hybrid wrapper to the exhibit', async ({ page })
   const pairing = pairingHeading.locator('..');
   await expect(pairing).toContainText('can assign its two source-group roles in either order');
   await expect(pairing).toContainText('alpha takes the cheaper 48-byte G1 and rk the 96-byte G2');
+  await expect(pairing).toContainText('adds 48 bytes to each level-2 ciphertext', { timeout: 3000 });
+  await expect(pairing).toContainText('saves 48 bytes on each delegation key');
+  await expect(pairing).toContainText('the transformed key half stays in GT');
   await expect(pairing).toContainText('no security reduction for this Type-3 adaptation');
   const panel = page.locator('#panel-relay');
   await expect(panel).toContainText('under eDBDH for their original symmetric-pairing construction');
