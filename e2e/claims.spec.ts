@@ -850,6 +850,14 @@ test('both ordinary relays preserve the entered UTF-8 bytes', async ({ page }) =
     expect(nonce).toMatch(/^[a-f0-9]{24}$/i);
     expect(ciphertext.length / 2).toBe(Buffer.byteLength(message, 'utf8') + 16);
     await page.getByRole('button', { name: /Alice issues rk/ }).click();
+    if (scheme === 'BBS98') {
+      const scalar = await field('rk (a SCALAR mod r, 32 bytes)').locator('.bytes').innerText();
+      const subgroupOrder = 0x73eda753299d7d483339d80809a1d80553bda402fffe5bfeffffffff00000001n;
+      expect(scalar).toMatch(/^[0-7][a-f0-9]{63}$/i);
+      expect(hexToBigint(scalar)).toBeGreaterThan(0n);
+      expect(hexToBigint(scalar)).toBeLessThan(subgroupOrder);
+      await expect(panel).toContainText('255-bit subgroup order');
+    }
     await page.getByRole('button', { name: /Proxy transforms/ }).click();
     await expect(field('AES-GCM nonce').locator('.bytes')).toHaveText(nonce);
     await expect(field('AES-GCM ciphertext + tag').locator('.bytes')).toHaveText(ciphertext);
@@ -873,6 +881,9 @@ test('ordinary relay scopes its hybrid wrapper to the exhibit', async ({ page })
   await expect(disclosure).toContainText('Your text is a byte string');
   await expect(disclosure).toContainText('This wrapper is specific to the exhibit');
   await expect(disclosure).toContainText('HPKE, specified in RFC 9180');
+  const panel = page.locator('#panel-relay');
+  await expect(panel).toContainText('under eDBDH for their original symmetric-pairing construction');
+  await expect(panel).toContainText('BBS98 motivates its construction using the ElGamal setting');
   const axe = await new AxeBuilder({ page }).include('#panel-relay')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(axe.violations).toEqual([]);

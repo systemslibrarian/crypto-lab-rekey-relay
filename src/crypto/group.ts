@@ -54,10 +54,9 @@ export function pair(p: G1Point, q: G2Point): GTElement {
 /**
  * A uniform scalar in [1, r-1], by rejection sampling.
  *
- * Rejection, not `x mod r`: reducing a 256-bit draw modulo r biases the low
- * end of the range, and while the bias is tiny for BLS12-381's r it is exactly
- * the kind of shortcut this lab exists to not take. A zero draw is rejected
- * too — 0 has no inverse, and every secret here gets inverted somewhere.
+ * Direct reduction of 256-bit draws would give some residues three
+ * preimages and others two. Rejection leaves the admitted values uniform.
+ * The sampler excludes zero because some of these scalars must be inverted.
  */
 export function randomScalar(): bigint {
   const buf = new Uint8Array(32);

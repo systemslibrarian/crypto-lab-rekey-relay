@@ -161,7 +161,7 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
     replace(out, rkPanel());
     stepNote.textContent =
       lab.scheme === 'bbs98'
-        ? 'Look at what rk IS: a 256-bit number. Numbers can be divided. Hold that thought until the Collusion tab.'
+        ? 'BBS98 uses a scalar modulo the 255-bit subgroup order. This exhibit encodes it in 32 bytes. The byte width includes padding and does not set the security level.'
         : 'Look at what rk IS: a point on a curve, not a number. Alice built it from her own a1 and Bob’s PUBLISHED key — Bob was never asked.';
   }
 
@@ -472,7 +472,7 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
     callout(
       'scope',
       el('strong', { text: 'What the round trip does not prove. ' }),
-      'A working round trip is a correctness demonstration, not a security proof. The byte comparison checks the round trip. The proxy journal shows the fields handed to the relay in this run. The security arguments are in the papers: semantic security under eDBDH for AFGH, and under DDH for the ElGamal structure BBS98 is built on. Neither paper claims CCA2 security, and neither makes any guarantee about deliberately malformed ciphertexts.'
+      'A working round trip is a correctness demonstration, not a security proof. The byte comparison checks the round trip. The proxy journal shows the fields handed to the relay in this run. BBS98 motivates its construction using the ElGamal setting. AFGH prove a security result under eDBDH for their original symmetric-pairing construction. That proof does not automatically cover this exhibit’s asymmetric pairing and local wrapper. Neither paper claims CCA2 security, and neither makes any guarantee about deliberately malformed ciphertexts.'
     )
   );
 
