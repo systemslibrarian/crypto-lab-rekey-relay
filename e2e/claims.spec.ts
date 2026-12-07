@@ -904,6 +904,12 @@ test('ordinary relay scopes its hybrid wrapper to the exhibit', async ({ page })
   const panel = page.locator('#panel-relay');
   await expect(panel).toContainText('under eDBDH for their original symmetric-pairing construction');
   await expect(panel).toContainText('BBS98 motivates its construction using the ElGamal setting');
+  await expect(page.getByText('BBS98’s relay equations in BLS12-381 G1', { exact: false })).toContainText(
+    'The original paper uses multiplication modulo a prime.'
+  );
+  await expect(page.getByText('Both exercises use a separate HKDF-SHA-256', { exact: false })).toContainText(
+    'Both exercises use a separate HKDF-SHA-256 and AES-256-GCM wrapper for text.'
+  );
   const axe = await new AxeBuilder({ page }).include('#panel-relay')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(axe.violations).toEqual([]);

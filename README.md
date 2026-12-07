@@ -8,7 +8,7 @@ A browser demo of **proxy re-encryption**. In the ordinary relay exercise, the r
 
 ## What It Is
 
-Two proxy re-encryption schemes, both real, both running on the same curve so the difference between them is visible rather than described.
+Two proxy re-encryption constructions adapted to run on the same curve. Both use the exhibit’s HKDF-SHA-256 and AES-256-GCM wrapper to handle student-entered text.
 
 **BBS98** — Matt Blaze, Gerrit Bleumer and Martin Strauss, *"Divertible Protocols and Atomic Proxy Cryptography"*, EUROCRYPT 1998. The first proxy re-encryption scheme. It is ElGamal with the roles of the two ciphertext components swapped, so that the recipient's key sits alone in one of them and the message-blinding factor in the other:
 
@@ -21,7 +21,7 @@ re-encrypt    c2' = [rk]c2 = [kb]g,  c1 untouched
 decrypt by B  [k]g = [b⁻¹]c2',  M = c1 − [k]g
 ```
 
-Implemented here over BLS12-381's **G1**. The BBS98 re-encryption key is a scalar modulo the 255-bit subgroup order. Its 32-byte representation uses padding when needed. See the [CFRG pairing-friendly-curves draft §§4.2.1 and 5.2](https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-pairing-friendly-curves-16#section-5.2) for the curve parameters and scalar encoding. BBS98 needs only a prime-order group where DDH is hard; BLS12-381 is a Type-3 pairing with no efficient map from G1 to G2, so the "pair the two halves and compare" DDH distinguisher has nothing to pair against. ElGamal here relies on G1 DDH hardness. SXDH is the assumption that DDH is hard in both source groups. (Over a *symmetric* pairing DDH in the source group is trivially broken and this scheme would be unsound.)
+This exhibit expresses the relay equations in BLS12-381’s **G1**, using point addition and scalar multiplication. [BBS98 §3.1](https://dud.inf.tu-dresden.de/sirene/people/gerrit/papers/divertproxy.pdf) uses multiplication and exponentiation modulo a prime and encrypts a group message directly. The re-encryption key here is a scalar modulo the 255-bit subgroup order. Its 32-byte representation uses padding when needed. See the [CFRG pairing-friendly-curves draft §§4.2.1 and 5.2](https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-pairing-friendly-curves-16#section-5.2) for the curve parameters and scalar encoding. The exhibit’s ElGamal layer relies on DDH hardness in G1. BLS12-381’s Type-3 pairing takes inputs from different groups and has no efficient map from G1 to G2. SXDH is the assumption that DDH is hard in both source groups.
 
 **AFGH** — Giuseppe Ateniese, Kevin Fu, Matthew Green and Susan Hohenberger, *"Improved Proxy Re-encryption Schemes with Applications to Secure Distributed Storage"*, NDSS 2005; extended version ePrint 2005/028; ACM TISSEC 9(1), 2006. Specifically their **§3.1 "A Third Attempt"** — the two-component-key scheme they implemented and benchmarked, and the one people mean by "AFGH". It is *not* the Second Attempt (`pk = g^a`, `rk = g^{b/a}`), which rests on a non-standard assumption the authors give as their reason for moving on, and which leaks a different weak key.
 
@@ -70,7 +70,7 @@ A **persistent proxy panel** sits below the tabs and never unmounts. Its byte se
 
 **Use proxy re-encryption when** you have data encrypted at rest under one key, a storage service you do not want to trust with plaintext, and a need to grant read access to new parties over time — encrypted mail forwarding, encrypted file sharing, and distributed storage are the applications AFGH themselves name.
 
-**Use AFGH rather than BBS98** whenever the two parties do not trust each other unconditionally. BBS98 requires *both* private keys to generate a delegation key, works in both directions from that one key, and surrenders the delegator's private key to any collusion. Its own authors describe it as a "symmetric proxy function" requiring bilateral trust.
+**Compare AFGH’s delegation and security model with BBS98’s.** AFGH lets the delegator use the recipient’s public key to issue a one-way delegation. BBS98 requires both private keys to generate a bidirectional delegation key and can expose the delegator’s private key if the proxy and recipient collude. Its authors describe it as a “symmetric proxy function” requiring bilateral trust. The classroom exercise illustrates these properties.
 
 **Do NOT use either of these** where you need to withdraw an already-issued delegation. Neither construction on this page can. See *What Can Go Wrong*.
 
@@ -96,7 +96,7 @@ Type a message, press the four relay buttons in order, and watch the exponent le
 
 **Collusion, under AFGH — bounded, not eliminated.** The colluders compute `rk^(1/b2) = [a1]g2`, the paper's *weak* secret. It opens every level-2 ciphertext under Alice's key, forever, offline, with no proxy involved, and it is a 96-byte value they can hand to anyone. What it does **not** give them is the scalar `a1` (that is a discrete logarithm in G2), any level-1 ciphertext addressed to Alice, or the ability to forge a fresh re-encryption key to a third party (that is CDH). AFGH's comparison table scores collusion-safety "Yes\*", footnoted *"indicates master secret key only"* — this demo does not round that up. The practical significance of master-secret security: if Alice uses the same key pair for Schnorr or ElGamal signatures, which are proofs of knowledge of the discrete log, she can delegate decryption without delegating signing. Under BBS98 she loses both at once.
 
-**No revocation, in either construction here.** Deleting `rk` from the proxy works exactly as long as the proxy chooses to honour it, and if the proxy and the delegatee ever colluded it accomplishes nothing at all — the residue works offline. Neither paper offers a cryptographic un-delegation for these schemes. Absent one, Alice must rotate her key and re-encrypt everything, which is the work proxy re-encryption was adopted to avoid.
+**No revocation of an issued capability, in either construction here.** A cooperating proxy can stop using a deleted delegation key. A copy already held outside that proxy can still apply to eligible ciphertexts under the old key. Rotating Alice’s key changes the key for future ciphertexts. Moving stored data to the new key requires a separate re-encryption step, and previously copied ciphertexts remain subject to their old delegation.
 
 *Scope that claim carefully.* It is about the two constructions on this page, not about proxy re-encryption as a field, and it is refutable if stated flatly:
 

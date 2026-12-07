@@ -196,7 +196,7 @@ app.appendChild(
   callout(
     'scope',
     el('strong', { text: 'Not production cryptography. ' }),
-    'This is a teaching demo. What is real: the BLS12-381 group arithmetic and pairings (@noble/curves), BBS98 exactly as published, AFGH as published but re-laid onto an asymmetric pairing (the adaptation is on the Relay tab), HKDF-SHA-256 and AES-256-GCM through WebCrypto, and every failure path you can reach on this page. What is not: any key management worth the name — keys live in memory for one session and are thrown away on reload; there is no proof of possession at key registration; and neither scheme here is CCA2-secure. Do not use this code to protect anything.'
+    'This teaching demo uses BBS98’s relay equations in BLS12-381 G1. The original paper uses multiplication modulo a prime. AFGH’s original symmetric pairing is adapted here to an asymmetric one. Both exercises use a separate HKDF-SHA-256 and AES-256-GCM wrapper for text. Keys live in memory for one session. The exhibit has no proof of possession at key registration or chosen-ciphertext security guarantee. Do not use this code to protect anything.'
   )
 );
 
