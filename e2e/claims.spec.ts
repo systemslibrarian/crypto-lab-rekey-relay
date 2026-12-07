@@ -379,7 +379,7 @@ test('RK_MISMATCH names both endpoints, and the names match the delegation graph
   const v = page.locator('#panel-relay .verdict-fail');
   const code = await assertCodeIsDefined(page, '#panel-relay .verdict-fail .code-tag');
   expect(code).toBe('RK_MISMATCH');
-  await expect(v).toContainText('nobody on earth can open');
+  await expect(v).toContainText('refused before transformation');
 
   // The two names in the refusal are read OFF THE PAGE and checked against the
   // delegation the proxy actually holds, rather than against a literal.
@@ -955,4 +955,37 @@ test('late delegator readback cannot repaint a reset relay', async ({ page }) =>
   await expect(panel.locator('.step-note').first()).toContainText('Nothing has been encrypted yet');
   await expect(panel.locator('[aria-label="Relay result"]')).toBeEmpty();
   await expect(page.getByRole('button', { name: /Alice reads it after the hop/ })).toBeDisabled();
+});
+
+test('a retired recipient-mismatch check cannot repaint a reset relay', async ({ page }) => {
+  await boot(page);
+  await page.getByRole('button', { name: /Alice encrypts/ }).click();
+  await page.getByRole('button', { name: /Alice issues rk/ }).click();
+
+  await page.evaluate(() => {
+    const encrypt = SubtleCrypto.prototype.encrypt;
+    SubtleCrypto.prototype.encrypt = async function (...args) {
+      const result = await encrypt.apply(this, args);
+      await new Promise<void>((resolve) => {
+        Object.assign(window, { finishMismatchCheck: resolve });
+      });
+      return result;
+    };
+  });
+
+  const mismatch = page.getByRole('button', { name: 'Send it Carol’s ciphertext' });
+  await mismatch.click();
+  await expect.poll(() => page.evaluate(() =>
+    typeof (window as typeof window & { finishMismatchCheck?: unknown }).finishMismatchCheck
+  )).toBe('function');
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await page.evaluate(async () => {
+    (window as typeof window & { finishMismatchCheck: () => void }).finishMismatchCheck();
+    await new Promise(requestAnimationFrame);
+  });
+
+  const panel = page.locator('#panel-relay');
+  await expect(panel.locator('.step-note').first()).toContainText('Nothing has been encrypted yet');
+  await expect(panel.locator('[aria-label="Relay result"]')).toBeEmpty();
+  await expect(mismatch).toBeDisabled();
 });

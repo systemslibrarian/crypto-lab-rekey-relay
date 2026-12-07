@@ -195,7 +195,7 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
         ? verdict(
             'pass',
             'Transformed — the message half did not move',
-            'The message group element, AES-GCM nonce, ciphertext and tag match the input byte for byte. The key half was transformed. In AFGH that half also changes group and the ciphertext becomes level 1.'
+            'The group field carrying the masked key material, AES-GCM nonce, ciphertext and tag match the input byte for byte. The key half was transformed. In AFGH that half also changes group and the ciphertext becomes level 1.'
           )
         : verdict(
             'fail',
@@ -281,13 +281,18 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
   }
 
   async function misroute(): Promise<void> {
-    const id = lab.proxy.edgeId(lab.scheme, 'Alice', 'Bob');
+    const operation = generation;
+    const active = state.ct;
+    const scheme = lab.scheme;
+    if (!active) return;
+    const id = lab.proxy.edgeId(scheme, 'Alice', 'Bob');
     const carolCt: AnyCiphertext =
-      lab.scheme === 'bbs98'
+      scheme === 'bbs98'
         ? await bbs98.encrypt(lab.bbs('Carol'), 'a message that was never Alice’s')
         : await afgh.encryptLevel2(afgh.publicKey(lab.afgh('Carol')), 'a message that was never Alice’s');
+    if (operation !== generation || state.ct !== active || lab.scheme !== scheme) return;
     if (!lab.proxy.hasKey(id)) {
-      const rk = lab.scheme === 'bbs98' ? state.bbsRk : state.afghRk;
+      const rk = scheme === 'bbs98' ? state.bbsRk : state.afghRk;
       if (rk) lab.proxy.install(rk);
     }
     const result = lab.proxy.transform(id, carolCt);
@@ -299,7 +304,7 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
         : verdict(
             'fail',
             'Refused — the key does not match the ciphertext',
-            `${result.detail}. Skipping this check would not throw an error: it would produce a perfectly well-formed ciphertext that nobody on earth can open. Failing closed is the difference between a refusal and silent data loss.`,
+            `${result.detail}. The relay checked the ciphertext holder against the key’s source and refused before transformation. A mismatched key could otherwise produce bytes that the intended recipient cannot authenticate and open.`,
             result.code
           )
     );
