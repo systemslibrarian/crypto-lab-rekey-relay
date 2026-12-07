@@ -400,12 +400,19 @@ test('ALREADY_REENCRYPTED names the group, and the byte sizes on the Relay tab a
   await boot(page);
   await switchScheme(page, 'AFGH');
   await page.getByRole('tab', { name: /One Hop/ }).click();
+  const explanation = page.locator('#panel-onehop details').filter({ hasText: 'Why AFGH cannot take a second hop' });
+  await explanation.locator('summary').click();
+  await expect(explanation).toContainText('The random exponent k still contributes to both fields');
+  await expect(explanation).toContainText('a second call to this ReEncrypt', { ignoreCase: true });
   await page.getByRole('button', { name: /Relay it down the chain/ }).click();
   const v = page.locator('#panel-onehop .verdict-pass');
   const code = await assertCodeIsDefined(page, '#panel-onehop .verdict-pass .code-tag');
   expect(code).toBe('ALREADY_REENCRYPTED');
   await expect(v).toContainText('already in GT');
-  await expect(v).toContainText('nothing maps out of GT');
+  await expect(v).toContainText('This ReEncrypt operation requires alpha in G1');
+  const axe = await new AxeBuilder({ page }).include('#panel-onehop')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(axe.violations).toEqual([]);
   await assertJournalledWithCode(page, code);
 
   // The reason given is a claim about GROUPS. Check it against the byte counts

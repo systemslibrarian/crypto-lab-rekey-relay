@@ -254,17 +254,14 @@ export function isSelfDelegation(rk: AfghReKey): boolean {
  * The proxy's transform.
  *
  * `ALREADY_REENCRYPTED` names a type error, not a computation that failed.
- * A level-1 ciphertext's alpha is an element of GT; `pair()` consumes
- * (G1, G2) and there is no map out of the target group, so there is no
- * expression that would re-encrypt it. The branch exists to say so in words —
- * this is a scheme that is single-hop BY CONSTRUCTION, not by agreement.
+ * A level-1 ciphertext's alpha is an element of GT. This transform calls
+ * `pair()` with inputs in (G1, G2), so it requires alpha in G1.
  */
 export function reencrypt(ct: AfghCiphertext, rk: AfghReKey): Outcome<AfghCiphertextL1> {
   if (ct.level === 1) {
     return fail(
       'ALREADY_REENCRYPTED',
-      'alpha is already in GT. The pairing maps G1 x G2 into GT and nothing maps out of GT, ' +
-        'so there is no second transform to apply — the hop is a one-click ratchet.'
+      'alpha is already in GT. This ReEncrypt operation requires alpha in G1, so it cannot apply a second hop to this ciphertext.'
     );
   }
   let alphaPoint: G1Point;

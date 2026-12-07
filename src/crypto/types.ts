@@ -33,7 +33,7 @@ export const FAILURE_TEXT: Record<FailureCode, string> = {
   RK_MISMATCH:
     'The proxy holds a re-encryption key issued for a different delegator. It refuses the transform rather than producing a ciphertext nobody can open.',
   ALREADY_REENCRYPTED:
-    'This ciphertext has already made its one hop. Its key-carrying half now lives in the target group GT, and no pairing leads out of GT — so there is nothing left to transform.',
+    'The key-carrying half of this level-1 ciphertext is in GT. AFGH ReEncrypt requires a level-2 ciphertext with its key-carrying half in G1.',
   WRONG_LEVEL:
     'The decryptor for the other level was invoked. Level-2 and level-1 ciphertexts have different shapes and different secrets open them.',
   COLLUSION_KEY_RECOVERED:

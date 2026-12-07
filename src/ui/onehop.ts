@@ -33,12 +33,9 @@ import type { Actor, Lab } from './lab';
  * keys pi_{A->B} and pi_{B->C}, then anyone can compute a proxy function for
  * A->C."
  *
- * AFGH stops after one hop, and not because a rule in this codebase says so.
- * A level-2 ciphertext's key half is in G1, a pairing INPUT group; after the
- * transform it is in GT, the pairing OUTPUT group; and no pairing consumes a GT
- * element. The `ALREADY_REENCRYPTED` branch exists to NAME an impossibility,
- * not to prevent something otherwise possible. That is the difference between
- * single-hop by construction and single-hop by agreement.
+ * AFGH ReEncrypt consumes a level-2 ciphertext with a key half in G1.
+ * Its level-1 output has a key half in GT, outside the domain of the pairing.
+ * The `ALREADY_REENCRYPTED` branch reports that type mismatch.
  */
 
 const CHAIN: Actor[] = ['Alice', 'Bob', 'Carol', 'Dave'];
@@ -82,10 +79,10 @@ export function renderOneHop(lab: Lab, host: HTMLElement): void {
     details(
       'Why AFGH cannot take a second hop, in one paragraph',
       p(
-        'Re-encryption IS the pairing. The proxy computes e(alpha, rk), and a pairing is defined on G1 × G2 — it takes two source-group elements and produces a target-group element. After one transform, alpha is a target-group element. There is no map out of the target group and no pairing that accepts one as an argument, so there is nothing left to compute. The ciphertext has spent its one available pairing.'
+        'AFGH ReEncrypt uses the pairing e(alpha, rk), which takes inputs in G1 × G2 and returns a value in GT. After one transform, alpha is in GT. A second call to this ReEncrypt would need alpha in G1, so the ciphertext cannot go through the same operation again.'
       ),
       p(
-        'A second, independent reason: the original randomness is gone. After the hop the ciphertext is (Z^(b2·k′), M·Z^(k′)) with k′ = a1·k, and there is no g1^something left in it for a re-encryption key to act on. Even a hypothetical GT-consuming map would have nothing structured to grab.'
+        'The random exponent k still contributes to both fields. With k′ = a1·k, the output is (Z^(b2·k′), M·Z^(k′)). Multiplication by the nonzero scalar a1 is invertible modulo the subgroup order, so k′ retains the randomness of k. The group of alpha determines whether the ciphertext can enter ReEncrypt again.'
       ),
       p(
         'A note on vocabulary: AFGH never write "single-hop" or "multi-hop" — those terms come from later work (Canetti and Hohenberger 2007; Libert and Vergnaud 2008). AFGH record the limitation as an open problem in their conclusion: "Another challenging problem is to find unidirectional re-encryption schemes that allow ciphertexts to be re-encrypted in sequence and multiple times."'
