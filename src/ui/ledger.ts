@@ -6,7 +6,7 @@ import type { Scheme } from '../crypto/types';
  *
  * Proxy re-encryption is a single line of exponent bookkeeping, and every
  * property on this page is a consequence of it. Under BBS98 the key-carrying
- * half of the ciphertext holds `a*k`; multiplying by `rk = b/a` puts `a` next
+ * half is the G1 point `[a*k]g`; scaling by `rk = b/a` puts `a` next
  * to `a^-1`, they annihilate, and `b` is left where `a` was. That is the entire
  * idea. Under AFGH the same cancellation happens one group up — the pairing
  * fuses `k` with `a1*b2`, and the delegatee cancels the `b2` he contributed.
@@ -70,27 +70,27 @@ export function buildLedger(scheme: Scheme, stage: Stage): HTMLDivElement {
     add(
       row('c1 — message', [
         { text: 'M', kind: 'plain' },
-        op('·'),
-        { text: 'g', kind: 'plain' },
-        op('^'),
+        op('+ ['),
         { text: 'k', kind: 'k' },
+        op(']'),
+        { text: 'g', kind: 'plain' },
       ], 'never touched by the proxy')
     );
     if (stage === 'encrypted') {
       add(
         row('c2 — key', [
-          { text: 'g', kind: 'plain' },
-          op('^'),
+          op('['),
           { text: 'a', kind: 'a' },
           op('·'),
           { text: 'k', kind: 'k' },
+          op(']'),
+          { text: 'g', kind: 'plain' },
         ], 'addressed to Alice')
       );
     } else if (stage === 'transformed') {
       add(
         row('rk applied', [
-          { text: 'g', kind: 'plain' },
-          op('^'),
+          op('['),
           { text: 'a', kind: 'a', cancel: true },
           op('·'),
           { text: 'k', kind: 'k' },
@@ -99,38 +99,43 @@ export function buildLedger(scheme: Scheme, stage: Stage): HTMLDivElement {
           op('·'),
           { text: 'a', kind: 'a', cancel: true },
           op('⁻¹'),
+          op(']'),
+          { text: 'g', kind: 'plain' },
         ], 'rk = b · a⁻¹')
       );
       add(
         row('c2 — key', [
-          { text: 'g', kind: 'plain' },
-          op('^'),
+          op('['),
           { text: 'b', kind: 'b', arrive: true },
           op('·'),
           { text: 'k', kind: 'k' },
+          op(']'),
+          { text: 'g', kind: 'plain' },
         ], 'now addressed to Bob')
       );
     } else {
       add(
         row('c2 — key', [
-          { text: 'g', kind: 'plain' },
-          op('^'),
+          op('['),
           { text: 'b', kind: 'b' },
           op('·'),
           { text: 'k', kind: 'k' },
+          op(']'),
+          { text: 'g', kind: 'plain' },
         ])
       );
       add(
         row('Bob applies b⁻¹', [
-          { text: 'g', kind: 'plain' },
-          op('^'),
+          op('['),
           { text: 'b', kind: 'b', cancel: true },
           op('·'),
           { text: 'k', kind: 'k' },
           op('·'),
           { text: 'b', kind: 'b', cancel: true },
           op('⁻¹'),
-        ], '= g^k, the blinding factor in c1')
+          op(']'),
+          { text: 'g', kind: 'plain' },
+        ], '= [k]g, the point added to M in c1')
       );
     }
     return box;
@@ -216,10 +221,11 @@ export function buildLedger(scheme: Scheme, stage: Stage): HTMLDivElement {
 /** The one-sentence reading of the stage, for anyone who cannot see the strike-through. */
 export function ledgerCaption(scheme: Scheme, stage: Stage): string {
   if (scheme === 'bbs98') {
-    if (stage === 'encrypted') return 'The key half carries Alice’s secret a next to the message randomness k.';
+    if (stage === 'encrypted')
+      return 'In additive G1 notation, [x]g means scalar multiplication of the point g by x. The key half c2 contains the resulting point [a·k]g.';
     if (stage === 'transformed')
-      return 'Multiplying the key half by rk = b·a⁻¹ puts a beside a⁻¹. They cancel, and b lands where a was. The message half is untouched.';
-    return 'Bob’s own b⁻¹ cancels the b, leaving g^k — exactly the factor blinding M in the message half.';
+      return 'Scaling c2 by rk = b·a⁻¹ cancels a and a⁻¹, yielding the point [b·k]g. The message half is unchanged.';
+    return 'Scaling c2 by b⁻¹ recovers [k]g. Bob subtracts that point from c1 to recover M.';
   }
   if (stage === 'encrypted')
     return 'The key half is g1^k and contains no sender secret exponent. This source-group element is the input to the relay pairing.';

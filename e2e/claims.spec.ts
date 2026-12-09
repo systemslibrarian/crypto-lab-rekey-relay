@@ -852,6 +852,11 @@ test('both ordinary relays preserve the entered UTF-8 bytes', async ({ page }) =
     const panel = page.locator('#panel-relay');
     const field = (name: string) => panel.locator('.field').filter({ hasText: name });
     await page.getByRole('button', { name: /Alice encrypts/ }).click();
+    if (scheme === 'BBS98') {
+      await expect(panel.locator('.verdict-pass')).toContainText('c1 = M + [k]g');
+      await expect(panel.locator('.ledger')).toContainText('[a·k]g');
+      await expect(panel).toContainText('[x]g means scalar multiplication');
+    }
     const nonce = await field('AES-GCM nonce').locator('.bytes').innerText();
     const ciphertext = await field('AES-GCM ciphertext + tag').locator('.bytes').innerText();
     expect(nonce).toMatch(/^[a-f0-9]{24}$/i);
@@ -870,11 +875,17 @@ test('both ordinary relays preserve the entered UTF-8 bytes', async ({ page }) =
     await expect(field('AES-GCM ciphertext + tag').locator('.bytes')).toHaveText(ciphertext);
     await expect(field('AES-GCM nonce')).toContainText('BYTE-IDENTICAL');
     await expect(panel.locator('.verdict-pass')).toContainText('match the input byte for byte');
+    if (scheme === 'BBS98') {
+      await expect(panel.locator('.ledger')).toContainText('[b·k]g');
+    }
     if (scheme === 'AFGH') {
       await expect(panel).toContainText('The relay accepts level-2 inputs from the source groups');
       await expect(panel).toContainText('so this level-1 ciphertext cannot be relayed again');
     }
     await page.getByRole('button', { name: /Bob decrypts/ }).click();
+    if (scheme === 'BBS98') {
+      await expect(panel).toContainText('Bob subtracts that point from c1 to recover M.');
+    }
     expect(await panel.locator('.bytes-same').textContent()).toBe(message);
     const length = Buffer.byteLength(message, 'utf8');
     await expect(panel.locator('.verdict-pass')).toContainText(

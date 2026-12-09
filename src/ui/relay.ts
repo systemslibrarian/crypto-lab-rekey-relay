@@ -145,7 +145,7 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
         'pass',
         'Encrypted to Alice',
         lab.scheme === 'bbs98'
-          ? 'A random group element M was drawn, HKDF-SHA-256 turned it into an AES-256-GCM key, and that key encrypted your text. M itself is hidden in c1 = M · g^k.'
+          ? 'A random G1 point M was drawn, HKDF-SHA-256 turned it into an AES-256-GCM key, and that key encrypted your text. The message field is c1 = M + [k]g, the sum of M and the masking point.'
           : 'A random element of GT was drawn, HKDF-SHA-256 turned it into an AES-256-GCM key, and that key encrypted your text. This is a LEVEL-2 ciphertext: the form that can still be re-encrypted.'
       )
     );
