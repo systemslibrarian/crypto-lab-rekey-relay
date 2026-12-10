@@ -84,7 +84,7 @@ A **persistent proxy panel** sits below the tabs and never unmounts. Its byte se
 
 https://systemslibrarian.github.io/crypto-lab-rekey-relay/
 
-Type a message, press the four relay buttons in order, and watch the exponent ledger. Then open **Collusion**, press *Run the collusion*, and compare the recovered scalar with Alice's key. Flip the scheme switch at the top and do it again. Everything is computed in your browser; nothing is sent anywhere and nothing is stored except the string `dark` under the `theme` key.
+Type a message, press the four relay buttons in order, and watch the exponent ledger. Starting encryption again clears the previous result immediately. Issuing the delegation again returns the exercise to the point before the hop, so Bob must wait for the relay to transform the ciphertext again. Then open **Collusion**, press *Run the collusion*, and compare the recovered scalar with Alice's key. Flip the scheme switch at the top and do it again. Everything is computed in your browser; nothing is sent anywhere and nothing is stored except the string `dark` under the `theme` key.
 
 ---
 

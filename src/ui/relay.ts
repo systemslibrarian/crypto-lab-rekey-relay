@@ -39,11 +39,8 @@ import { buildLedger, ledgerCaption } from './ledger';
  * Bob reads. Four buttons, four real cryptographic operations, and the exponent
  * ledger filling in beside them.
  *
- * The claim this panel has to earn is that the proxy transforms the ciphertext
- * WITHOUT learning the plaintext, and it earns it two ways rather than
- * asserting it: the message-carrying half is compared byte for byte before and
- * after the hop and shown to be identical, and the persistent proxy panel below
- * searches everything the proxy handled for the learner's own message bytes.
+ * Compare the message fields before and after the hop. The proxy journal
+ * separately searches the recorded fields for the learner's message bytes.
  */
 
 interface RelayState {
@@ -109,7 +106,7 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
     bAliceAfter.disabled = n < 3;
   }
 
-  function reset(reason: 'fresh' | 'retired' = 'fresh'): void {
+  function reset(reason: 'fresh' | 'retired' | 'pending' = 'fresh'): void {
     generation += 1;
     delete state.ct;
     delete state.hopped;
@@ -118,25 +115,35 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
     delete state.installed;
     setStep(0);
     replace(ledgerBox);
-    replace(out);
+    replace(out, reason === 'pending' ? p('Encrypting this message for Alice.') : null);
     stepNote.textContent =
       reason === 'retired'
         ? 'Message changed — the previous ciphertext and every result below it were RETIRED. Press step 1 to run the scheme against the new text.'
-        : 'Nothing has been encrypted yet. Press step 1 to run the real scheme against the message above.';
+        : reason === 'pending'
+          ? 'Wait for encryption to finish before issuing the delegation key.'
+          : 'Nothing has been encrypted yet. Press step 1 to run the real scheme against the message above.';
   }
 
   async function encrypt(): Promise<void> {
     const text = msg.value;
     const scheme = lab.scheme;
-    const operation = ++generation;
-    const ct =
-      scheme === 'bbs98'
+    reset('pending');
+    const operation = generation;
+    let ct: AnyCiphertext;
+    try {
+      ct = scheme === 'bbs98'
         ? await bbs98.encrypt(lab.bbs('Alice'), text)
         : await afgh.encryptLevel2(afgh.publicKey(lab.afgh('Alice')), text);
+    } catch {
+      if (operation !== generation) return;
+      reset();
+      replace(out, verdict('fail', 'Alice could not encrypt this message', 'Try step 1 again.'));
+      return;
+    }
     if (operation !== generation || msg.value !== text || lab.scheme !== scheme) return;
     state.ct = ct;
-    delete state.hopped;
     setStep(1);
+    stepNote.textContent = 'Alice has encrypted the message. Issue the delegation key in step 2.';
     showLedger('encrypted');
     replace(
       out,
@@ -152,12 +159,15 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
   }
 
   function issue(): void {
+    generation += 1;
+    delete state.hopped;
     if (lab.scheme === 'bbs98') {
       state.bbsRk = bbs98.rekeygen(lab.bbs('Alice'), lab.bbs('Bob'));
     } else {
       state.afghRk = afgh.rekeygen(lab.afgh('Alice'), afgh.publicKey(lab.afgh('Bob')));
     }
     setStep(2);
+    showLedger('encrypted');
     replace(out, rkPanel());
     stepNote.textContent =
       lab.scheme === 'bbs98'
@@ -169,6 +179,9 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
     if (!state.ct) return;
     const rk = lab.scheme === 'bbs98' ? state.bbsRk : state.afghRk;
     if (!rk) return;
+    generation += 1;
+    delete state.hopped;
+    setStep(2);
     const id = lab.proxy.edgeId(lab.scheme, 'Alice', 'Bob');
     if (!lab.proxy.hasKey(id)) {
       const installed = lab.proxy.install(rk);
@@ -187,6 +200,7 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
     }
     state.hopped = result.value;
     setStep(3);
+    stepNote.textContent = 'The proxy has transformed the ciphertext. Try Bob’s key in step 4.';
     showLedger('transformed');
     replace(
       out,
@@ -225,6 +239,7 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
       lab.scheme !== scheme
     ) return;
     setStep(4);
+    stepNote.textContent = 'Bob’s readback is ready. Change the message or start again for a new comparison.';
     showLedger('decrypted');
     const sent = utf8.encode(typed);
     const received = utf8.encode(got ?? '');

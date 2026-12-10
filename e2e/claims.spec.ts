@@ -1006,3 +1006,75 @@ test('a retired recipient-mismatch check cannot repaint a reset relay', async ({
   await expect(panel.locator('[aria-label="Relay result"]')).toBeEmpty();
   await expect(mismatch).toBeDisabled();
 });
+
+test('starting a new encryption retires the completed run while encryption is pending', async ({ page }) => {
+  await boot(page);
+  const encrypt = page.getByRole('button', { name: /Alice encrypts/ });
+  const issue = page.getByRole('button', { name: /Alice issues rk/ });
+  const transform = page.getByRole('button', { name: /Proxy transforms/ });
+  const read = page.getByRole('button', { name: /Bob decrypts/ });
+  const result = page.getByRole('status', { name: 'Relay result' });
+  await encrypt.click();
+  await issue.click();
+  await transform.click();
+  await read.click();
+  await expect(result).toContainText('Byte-for-byte identical');
+
+  await page.evaluate(() => {
+    const encrypt = SubtleCrypto.prototype.encrypt;
+    SubtleCrypto.prototype.encrypt = async function (...args) {
+      const result = await encrypt.apply(this, args);
+      await new Promise<void>((resolve) => {
+        Object.assign(window, { finishRelayEncryption: resolve });
+      });
+      return result;
+    };
+  });
+  await encrypt.click();
+  await expect.poll(() => page.evaluate(() =>
+    typeof (window as typeof window & { finishRelayEncryption?: unknown }).finishRelayEncryption
+  )).toBe('function');
+  await expect(result).toHaveText('Encrypting this message for Alice.');
+  await expect(issue).toBeDisabled();
+  await expect(transform).toBeDisabled();
+  await expect(read).toBeDisabled();
+
+  await page.evaluate(() =>
+    (window as typeof window & { finishRelayEncryption: () => void }).finishRelayEncryption()
+  );
+  await expect(result).toContainText('Encrypted to Alice');
+  await expect(issue).toBeEnabled();
+  await expect(read).toBeDisabled();
+});
+
+test('issuing a delegation again retires a pending read of the previous hop', async ({ page }) => {
+  await boot(page);
+  const issue = page.getByRole('button', { name: /Alice issues rk/ });
+  const read = page.getByRole('button', { name: /Bob decrypts/ });
+  const result = page.getByRole('status', { name: 'Relay result' });
+  await page.getByRole('button', { name: /Alice encrypts/ }).click();
+  await issue.click();
+  await page.getByRole('button', { name: /Proxy transforms/ }).click();
+
+  await page.evaluate(() => {
+    const decrypt = SubtleCrypto.prototype.decrypt;
+    SubtleCrypto.prototype.decrypt = async function (...args) {
+      const result = await decrypt.apply(this, args);
+      await new Promise<void>((resolve) => {
+        Object.assign(window, { finishRelayRead: resolve });
+      });
+      return result;
+    };
+  });
+  await read.click();
+  await expect.poll(() => page.evaluate(() =>
+    typeof (window as typeof window & { finishRelayRead?: unknown }).finishRelayRead
+  )).toBe('function');
+  await issue.click();
+  await page.evaluate(async () => {
+    (window as typeof window & { finishRelayRead: () => void }).finishRelayRead();
+    await new Promise(requestAnimationFrame);
+  });
+  await expect(read).toBeDisabled();
+  await expect(result).not.toContainText('Byte-for-byte identical');
+});
