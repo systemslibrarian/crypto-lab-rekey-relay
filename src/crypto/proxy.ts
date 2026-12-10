@@ -253,8 +253,8 @@ function indexOfBytes(hay: Uint8Array, needle: Uint8Array): number {
 /**
  * Structural validation of a re-encryption key, before it is stored or used.
  *
- * BBS98's key is a scalar, so the check is range: 0 has no inverse and would
- * map every ciphertext onto the identity. AFGH's key is a point, so the check
+ * BBS98's key is a scalar. Zero has no inverse and would send the transformed
+ * key component to the identity. AFGH's key is a point, so the check
  * is the wire encoding — `fromBytes` rejects off-curve points and points
  * outside the order-r subgroup, both of which are how a small-subgroup attack
  * starts.
@@ -270,11 +270,11 @@ function validateReKey(rk: AnyReKey): { ok: true } | { ok: false; code: 'MALFORM
     // Round-trip through the wire encoding, because a real proxy receives
     // bytes rather than objects. `g2FromBytes` rejects anything off-curve or
     // outside the order-r subgroup; the identity is rejected separately since
-    // it is a perfectly valid point that maps every ciphertext to a constant.
+    // pairing with it would send the transformed key component to the identity.
+    if (rk.value.is0()) throw new Error('the identity point is invalid as a re-encryption key');
     const bytes = g2ToBytes(rk.value);
     if (bytes.length !== 96) throw new Error(`expected 96 compressed bytes, got ${bytes.length}`);
-    const parsed = g2FromBytes(bytes);
-    if (parsed.is0()) throw new Error('identity point re-encrypts every ciphertext to a constant');
+    g2FromBytes(bytes);
   } catch (e) {
     return { ok: false, code: 'MALFORMED_RK', detail: (e as Error).message };
   }

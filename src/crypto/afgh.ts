@@ -284,10 +284,10 @@ export function reencrypt(ct: AfghCiphertext, rk: AfghReKey): Outcome<AfghCipher
   try {
     // A real proxy receives bytes. `g2FromBytes` rejects points off the curve
     // and points outside the order-r subgroup; the identity is rejected
-    // separately because it is a valid point that would map every ciphertext
-    // to the same constant.
+    // separately because pairing with it would send the transformed key
+    // component to the identity.
+    if (rk.value.is0()) throw new Error('the identity point is invalid as a re-encryption key');
     rkPoint = g2FromBytes(g2ToBytes(rk.value));
-    if (rkPoint.is0()) throw new Error('identity point re-encrypts every ciphertext to a constant');
   } catch (e) {
     return fail('MALFORMED_RK', `re-encryption key failed validation: ${(e as Error).message}`);
   }

@@ -211,7 +211,7 @@ export const isMultiHop = true;
  * The proxy's transform. Fail-closed on both counts it can check:
  *
  *  - MALFORMED_RK if the scalar is 0 or out of range. A zero rk would send
- *    every ciphertext to the identity point and quietly destroy it.
+ *    the transformed key component to the identity point.
  *  - RK_MISMATCH if this ciphertext is not currently addressed to the key this
  *    rk was issued for. Skipping this check does not throw — it produces a
  *    well-formed ciphertext no one can open, which is strictly worse.

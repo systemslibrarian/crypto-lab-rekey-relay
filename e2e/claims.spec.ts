@@ -353,21 +353,42 @@ async function assertJournalledWithCode(page: Page, code: string): Promise<void>
   await expect(refusals.first().locator('.journal-kind')).toHaveText('REFUSED');
 }
 
-test('MALFORMED_RK names the structural reason, and the proxy journals the same code', async ({
-  page,
-}) => {
-  await boot(page);
-  await page.getByRole('button', { name: /Alice encrypts/ }).click();
-  await page.getByRole('button', { name: /Alice issues rk/ }).click();
-  await page.getByRole('button', { name: 'Corrupt the rk' }).click();
-  const v = page.locator('#panel-relay .verdict-fail');
-  const code = await assertCodeIsDefined(page, '#panel-relay .verdict-fail .code-tag');
-  expect(code).toBe('MALFORMED_RK');
-  await expect(v).toContainText('not a unit mod r');
-  await expect(v).toContainText('every ciphertext to the same constant');
-  // Two surfaces, one event: the verdict and the proxy's own record agree.
-  await assertJournalledWithCode(page, code);
-});
+for (const scheme of ['BBS98', 'AFGH'] as const) {
+  test(`MALFORMED_RK names the structural reason and current installation state in ${scheme}`, async ({ page }) => {
+    await boot(page);
+    await switchScheme(page, scheme);
+    await page.getByRole('button', { name: /Alice encrypts/ }).click();
+    await page.getByRole('button', { name: /Alice issues rk/ }).click();
+
+    const output = page.getByRole('status', { name: 'Relay result' });
+    const corrupt = page.getByRole('button', { name: 'Corrupt the rk' });
+    const transform = page.getByRole('button', { name: /Proxy transforms/ });
+    const installedKeys = page.locator('.journal .kind-key', { hasText: 'KEY IN' });
+    await corrupt.click();
+    await expect(installedKeys).toHaveCount(0);
+    await expect(output).toContainText('No valid key for this delegation is installed yet');
+    await expect(output).toContainText('Refused before ciphertext transformation');
+    await expect(output).toContainText(scheme === 'BBS98' ? 'not a unit mod r' : /identity/i);
+    await expect(output).toContainText('key half to the group identity');
+    await expect(output).toContainText('other fields could still differ');
+    const code = await assertCodeIsDefined(page, '#panel-relay .verdict-fail .code-tag');
+    expect(code).toBe('MALFORMED_RK');
+    await assertJournalledWithCode(page, code);
+    await expect(page.getByRole('button', { name: /Bob decrypts/ })).toBeDisabled();
+
+    await transform.click();
+    await expect(installedKeys).toHaveCount(1);
+    await corrupt.click();
+    await expect(output).toContainText('The previously installed key remains in place');
+    await expect(installedKeys).toHaveCount(1);
+    const scan = await new AxeBuilder({ page }).include('#panel-relay')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(scan.violations).toEqual([]);
+    await transform.click();
+    await page.getByRole('button', { name: /Bob decrypts/ }).click();
+    await expect(output).toContainText('Byte-for-byte identical');
+  });
+}
 
 test('RK_MISMATCH names both endpoints, and the names match the delegation graph', async ({
   page,

@@ -84,7 +84,7 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
   const bRead = button('4 · Bob decrypts', () => void read(), { disabled: true });
   const bReset = button('Reset', () => reset());
 
-  const bCorrupt = button('Corrupt the rk', () => void corruptRk(), {
+  const bCorrupt = button('Corrupt the rk', corruptRk, {
     class: 'btn-danger',
     disabled: true,
   });
@@ -269,7 +269,7 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
     );
   }
 
-  async function corruptRk(): Promise<void> {
+  function corruptRk(): void {
     if (!state.ct) return;
     const id = lab.proxy.edgeId(lab.scheme, 'Alice', 'Bob');
     let bad;
@@ -287,11 +287,16 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
         ? verdict('fail', 'The proxy accepted a key it should have refused', 'This is a bug, not a lesson.')
         : verdict(
             'fail',
-            'Refused before a single point was touched',
-            `${installed.detail}. A zero scalar, or the identity point, would map every ciphertext to the same constant — so the proxy validates the key structurally on arrival and refuses, rather than producing something that looks like a ciphertext and is not.`,
+            'Refused before ciphertext transformation',
+            `${installed.detail}. The malformed key would collapse the transformed key half to the group identity. The other fields could still differ. The proxy checks the key before using it.`,
             installed.code
           ),
-      el('p', { class: 'step-note', text: `The good key is still installed at ${id}; press step 3 again to continue.` })
+      installed.ok ? null : p(
+        lab.proxy.hasKey(id)
+          ? 'The previously installed key remains in place. Step 3 still uses that key.'
+          : 'No valid key for this delegation is installed yet. Step 3 installs the valid key issued in step 2.',
+        'step-note'
+      )
     );
   }
 
