@@ -398,7 +398,7 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
         verdict(
           'pass',
           'Generated from Alice’s secret and Bob’s PUBLIC key alone',
-          'AFGH rekeygen is (g2^a2 of Bob) raised to Alice’s a1. Bob was not consulted and gave up nothing. That is what non-interactive and unidirectional buy — and, as the Collusion tab shows, it is also what keeps Alice’s master secret out of the result.'
+          'Bob supplies only his public G2 point. This makes delegation non-interactive. Protection of Alice’s full private key is a separate property of the original AFGH construction under its stated assumptions. A colluding relay and recipient can still gain a weaker decryption capability.'
         ),
       ]);
     }
@@ -415,7 +415,7 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
   );
   intro.appendChild(
     p(
-      'Run it below. Every button performs the real operation on real BLS12-381 group elements — nothing here is a mock-up of a scheme.'
+      'Run the four steps below. BBS98 uses scalar multiplication in BLS12-381 G1. AFGH uses a pairing between G1 and G2. Both exercises wrap your text with HKDF-SHA-256 and AES-256-GCM.'
     )
   );
   host.appendChild(intro);

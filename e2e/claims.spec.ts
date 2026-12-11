@@ -855,7 +855,8 @@ test('exactly one h1, and the head metadata matches the lab', async ({ page }) =
   await expect(page).toHaveTitle('Rekey Relay — crypto-lab');
   const desc = await page.locator('meta[name="description"]').getAttribute('content');
   expect(desc).toContain('proxy re-encryption');
-  expect(desc).toContain('BLS12-381');
+  expect(desc).toContain('BBS98 in BLS12-381 G1');
+  expect(desc).toContain('AFGH using a BLS12-381 pairing');
   await expect(page.locator('meta[name="description"]')).toHaveCount(1);
   // The scripture footer, verbatim and exactly once.
   await expect(page.locator('.scripture-footer p')).toHaveCount(1);
@@ -883,6 +884,12 @@ test('both ordinary relays preserve the entered UTF-8 bytes', async ({ page }) =
     expect(nonce).toMatch(/^[a-f0-9]{24}$/i);
     expect(ciphertext.length / 2).toBe(Buffer.byteLength(message, 'utf8') + 16);
     await page.getByRole('button', { name: /Alice issues rk/ }).click();
+    if (scheme === 'AFGH') {
+      await expect(panel.locator('.verdict-pass')).toContainText(
+        'Protection of Alice’s full private key is a separate property'
+      );
+      await expect(panel.locator('.verdict-pass')).toContainText('weaker decryption capability');
+    }
     if (scheme === 'BBS98') {
       const scalar = await field('rk (a SCALAR mod r, 32 bytes)').locator('.bytes').innerText();
       const subgroupOrder = 0x73eda753299d7d483339d80809a1d80553bda402fffe5bfeffffffff00000001n;
