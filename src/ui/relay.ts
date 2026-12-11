@@ -221,16 +221,23 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
 
   async function read(): Promise<void> {
     if (!state.hopped) return;
-    const operation = generation;
+    const operation = ++generation;
     const hopped = state.hopped;
     const scheme = lab.scheme;
     const typed = msg.value;
+    stepNote.textContent = 'Wait for Bob’s readback before comparing the message bytes.';
+    showLedger('transformed');
+    replace(out, p('Bob is checking the transformed ciphertext.'));
     let got: string | null = null;
-    if (hopped.scheme === 'bbs98') {
-      got = await bbs98.decrypt(lab.bbs('Bob'), hopped);
-    } else {
-      const r = await afgh.decrypt(lab.afgh('Bob'), hopped as AfghCiphertext);
-      got = r.ok ? r.value : null;
+    try {
+      if (hopped.scheme === 'bbs98') {
+        got = await bbs98.decrypt(lab.bbs('Bob'), hopped);
+      } else {
+        const r = await afgh.decrypt(lab.afgh('Bob'), hopped as AfghCiphertext);
+        got = r.ok ? r.value : null;
+      }
+    } catch {
+      // An interrupted read cannot establish a decrypted result.
     }
     if (
       operation !== generation ||
@@ -238,9 +245,13 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
       msg.value !== typed ||
       lab.scheme !== scheme
     ) return;
-    setStep(4);
-    stepNote.textContent = 'Bob’s readback is ready. Change the message or start again for a new comparison.';
-    showLedger('decrypted');
+    if (got !== null) {
+      setStep(4);
+      stepNote.textContent = 'Bob’s readback is ready. Change the message or start again for a new comparison.';
+      showLedger('decrypted');
+    } else {
+      stepNote.textContent = 'The read did not return plaintext. Try step 4 again or start a new comparison.';
+    }
     const sent = utf8.encode(typed);
     const received = utf8.encode(got ?? '');
     const match = got !== null && sent.length === received.length &&

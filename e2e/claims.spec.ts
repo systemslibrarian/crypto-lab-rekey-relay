@@ -1099,3 +1099,42 @@ test('issuing a delegation again retires a pending read of the previous hop', as
   await expect(read).toBeDisabled();
   await expect(result).not.toContainText('Byte-for-byte identical');
 });
+
+test('a repeated Bob read withdraws the earlier match until verification finishes', async ({ page }) => {
+  await boot(page);
+  await page.locator('#relay-msg').fill('Café 🔐');
+  const panel = page.locator('#panel-relay');
+  const read = panel.getByRole('button', { name: /Bob decrypts/ });
+  const result = panel.getByRole('status', { name: 'Relay result' });
+  await panel.getByRole('button', { name: /Alice encrypts/ }).click();
+  await panel.getByRole('button', { name: /Alice issues rk/ }).click();
+  await panel.getByRole('button', { name: /Proxy transforms/ }).click();
+  await read.click();
+  await expect(result).toContainText('10 UTF-8 bytes in, 10 UTF-8 bytes out');
+  await expect(panel.locator('.ledger')).toContainText('Bob applies');
+
+  await page.evaluate(() => {
+    const decrypt = SubtleCrypto.prototype.decrypt;
+    SubtleCrypto.prototype.decrypt = async function () {
+      SubtleCrypto.prototype.decrypt = decrypt;
+      await new Promise<void>((resolve) => {
+        window.addEventListener('finish-bob-retry', () => resolve(), { once: true });
+        document.body.dataset.bobRetryPending = 'true';
+      });
+      throw new DOMException('Controlled read failure', 'OperationError');
+    };
+  });
+  await read.press('Enter');
+  await expect(page.locator('body')).toHaveAttribute('data-bob-retry-pending', 'true');
+  await expect(result).toHaveText('Bob is checking the transformed ciphertext.');
+  await expect(panel.locator('.ledger')).not.toContainText('Bob applies');
+  await expect(read).toBeFocused();
+  const scan = await new AxeBuilder({ page }).include('#panel-relay')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+  await page.evaluate(() => window.dispatchEvent(new Event('finish-bob-retry')));
+  await expect(result).toContainText('Bob could not read it');
+  await expect(panel.locator('.ledger')).not.toContainText('Bob applies');
+  await read.press('Enter');
+  await expect(result).toContainText('10 UTF-8 bytes in, 10 UTF-8 bytes out');
+});
