@@ -15,6 +15,7 @@ import {
   verdict,
 } from './dom';
 import type { Lab } from './lab';
+import { revocationEvidence } from './revocation-evidence';
 
 /**
  * The negative claim, run rather than stated.
@@ -22,8 +23,8 @@ import type { Lab } from './lab';
  * NEITHER scheme on this page provides cryptographic revocation of a
  * re-encryption capability that has already been issued. Deleting rk from the
  * proxy works exactly as long as the proxy chooses to honour it; and if the
- * proxy and the delegatee ever colluded, deleting it accomplishes nothing at
- * all, because the residue they hold works offline.
+ * proxy and the delegatee ever colluded, deleting it cannot take back
+ * the capability they already hold offline.
  *
  * That claim has to be SCOPED, because stated flatly it is refutable by the
  * AFGH paper itself. Their section 3.2 gives a temporary unidirectional scheme
@@ -158,11 +159,12 @@ export function renderUndelegate(lab: Lab, host: HTMLElement): void {
         ? lab.proxy.transform(id, await bbs98.encrypt(lab.bbs('Alice'), lab.message))
         : lab.proxy.transform(id, await afgh.encryptLevel2(afgh.publicKey(lab.afgh('Alice')), lab.message));
     lab.proxyChanged();
+    const relayStopped = revoked && !afterRevoke.ok && !lab.proxy.hasKey(id);
     rows.push(
       step(
         4,
         'Alice revokes: the proxy deletes the key',
-        revoked && !afterRevoke.ok ? 'ok' : 'stop',
+        relayStopped ? 'ok' : 'stop',
         !afterRevoke.ok ? `the proxy now refuses: ${afterRevoke.code}` : 'still transforming — unexpected'
       )
     );
@@ -177,12 +179,14 @@ export function renderUndelegate(lab: Lab, host: HTMLElement): void {
       const later = await afgh.encryptLevel2(afgh.publicKey(lab.afgh('Alice')), secret);
       read = await afgh.decryptWithWeakKey(residue.value, later);
     }
+    const matched = read === secret;
+    const evidence = revocationEvidence(relayStopped, matched);
     rows.push(
       step(
         5,
         'A message written AFTER the revocation',
-        read === secret ? 'stop' : 'ok',
-        read === secret ? 'the colluders read it anyway' : 'unreadable'
+        matched ? 'stop' : 'warn',
+        matched ? 'the colluders read it anyway' : read === null ? 'no plaintext returned' : 'the plaintext did not match'
       )
     );
 
@@ -191,17 +195,17 @@ export function renderUndelegate(lab: Lab, host: HTMLElement): void {
       out,
       el('div', {}, [
         el('span', { class: 'field-name', text: 'what the colluders read, after revocation' }),
-        el('div', { class: `bytes ${read === secret ? 'bytes-breach' : 'bytes-same'}`, text: read ?? '(unreadable)' }),
+        el('div', { class: `bytes ${matched ? 'bytes-breach' : 'bytes-diff'}`, text: read ?? '(no plaintext returned)' }),
       ]),
-      read === secret
-        ? verdict(
-            'alarm',
-            'The revocation revoked nothing',
-            lab.scheme === 'bbs98'
-              ? 'Deleting rk stopped the proxy from doing the transform. The old private key can still read ciphertexts encrypted under it, including new ones. Alice can encrypt future messages under a fresh key pair. Existing ciphertexts require a separate migration.'
-              : 'Deleting rk stopped the proxy. It did not take back g2^a1, and g2^a1 opens level-2 ciphertexts without any proxy at all — including ones written after the revocation. AFGH is careful about this: the residue is bounded to the capability already delegated, but "bounded" and "withdrawn" are different words.'
-          )
-        : verdict('pass', 'Revocation held', 'Unexpected on this page — please report.')
+      verdict(
+        evidence.tone,
+        evidence.headline,
+        matched
+          ? (lab.scheme === 'bbs98'
+              ? 'The retained capability read this new ciphertext under the old key. A fresh key can protect future messages. Existing ciphertexts require a separate migration.'
+              : 'The retained capability read this new level-2 ciphertext under the old key without the proxy. It still has the scope of the original delegation.')
+          : 'A missing or different plaintext in this run cannot establish that the earlier delegation is unusable.'
+      )
     );
     bRotate.disabled = false;
   }

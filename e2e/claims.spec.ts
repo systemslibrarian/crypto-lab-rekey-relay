@@ -830,7 +830,7 @@ test('revocation demonstrably fails, then rotation demonstrably works', async ({
   await expect(steps.nth(3)).toContainText('the proxy now refuses');
   await expect(steps.nth(4)).toContainText('the colluders read it anyway');
   await expect(page.locator('#panel-undelegate .verdict-alarm')).toContainText(
-    'The revocation revoked nothing'
+    'Relay stopped; retained access persisted'
   );
 
   // The message the colluders read must be the one the page said they should

@@ -902,7 +902,7 @@ export async function driveAllStates(page: Page, label: string): Promise<void> {
 
   await page.getByRole('button', { name: 'Try to un-delegate' }).click();
   await expect(page.locator('#panel-undelegate .verdict-alarm')).toContainText(
-    'The revocation revoked nothing'
+    'Relay stopped; retained access persisted'
   );
   await scanAt('Un-delegate/BBS98: the five-step sequence, ending in the alarm');
 
