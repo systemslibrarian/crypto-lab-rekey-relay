@@ -42,6 +42,7 @@ const CHAIN: Actor[] = ['Alice', 'Bob', 'Carol', 'Dave'];
 
 export function renderOneHop(lab: Lab, host: HTMLElement): void {
   const out = liveRegion('Chain result');
+  let chainGeneration = 0;
 
   const bChain = button('Relay it down the chain', () => void runChain(), { class: 'btn-primary' });
   const bCompose = button('Let the proxy mint a key nobody issued', () => void compose(), {});
@@ -99,12 +100,16 @@ export function renderOneHop(lab: Lab, host: HTMLElement): void {
   );
 
   async function runChain(): Promise<void> {
+    const generation = ++chainGeneration;
     const text = lab.message;
     const rows: HTMLElement[] = [];
     let ct: AnyCiphertext =
       lab.scheme === 'bbs98'
         ? await bbs98.encrypt(lab.bbs('Alice'), text)
         : await afgh.encryptLevel2(afgh.publicKey(lab.afgh('Alice')), text);
+    // New keys or a new scheme replace the panel. An old chain must not
+    // repopulate the current cast's journal when its encryption finishes.
+    if (!out.isConnected || generation !== chainGeneration) return;
     rows.push(chainRow('encrypted to Alice', 'ok', describeLevel(ct)));
 
     let stoppedAt: { at: string; code: string; detail: string } | null = null;
@@ -138,6 +143,7 @@ export function renderOneHop(lab: Lab, host: HTMLElement): void {
       const r = await afgh.decrypt(lab.afgh(holder), ct as AfghCiphertext);
       read = r.ok ? r.value : null;
     }
+    if (!out.isConnected || generation !== chainGeneration) return;
 
     replace(
       out,

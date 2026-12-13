@@ -530,6 +530,47 @@ test('the One Hop chain verdict agrees with the rows it is counting', async ({ p
   await expect(page.locator('#panel-onehop .verdict-caution')).toContainText('Three transforms');
 });
 
+test('a pending One Hop chain cannot repopulate the journal after new keys', async ({ page }) => {
+  await boot(page);
+  await page.getByRole('tab', { name: /One Hop/ }).click();
+  const chain = page.getByRole('button', { name: 'Relay it down the chain' });
+  const journal = page.getByRole('status', { name: 'Proxy exposure summary' });
+
+  const hold = await page.evaluateHandle(() => {
+    const encrypt = crypto.subtle.encrypt.bind(crypto.subtle);
+    let release!: () => void;
+    let start!: () => void;
+    let finish!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const started = new Promise<void>((resolve) => { start = resolve; });
+    const finished = new Promise<void>((resolve) => { finish = resolve; });
+    crypto.subtle.encrypt = async (...args) => {
+      crypto.subtle.encrypt = encrypt;
+      start();
+      await gate;
+      try { return await encrypt(...args); } finally { finish(); }
+    };
+    return { started, finished, release };
+  });
+
+  await chain.click();
+  await hold.evaluate(({ started }) => started);
+  await page.getByRole('button', { name: 'New keys for everyone' }).click();
+  await expect(journal).toContainText('0 journal entries');
+  await hold.evaluate(async ({ release, finished }) => {
+    release();
+    await finished;
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  });
+  await hold.dispose();
+  await expect(journal).toContainText('0 journal entries');
+  await expect(page.locator('#panel-onehop .edge')).toHaveCount(0);
+
+  await chain.click();
+  await expect(page.locator('#panel-onehop .edge')).toHaveCount(4);
+  await expect(journal).toContainText('9 journal entries');
+});
+
 test('the BBS98 composed key equals a genuine one, checked by re-deriving it', async ({ page }) => {
   await boot(page);
   await page.getByRole('tab', { name: /One Hop/ }).click();
