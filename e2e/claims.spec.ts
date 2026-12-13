@@ -604,18 +604,41 @@ test('AFGH: the same two-step path is attempted and fails', async ({ page }) => 
   );
 });
 
-test('the proxy journal entry count matches the rows it renders', async ({ page }) => {
+test('the proxy journal entry and recorded byte counts match the ordinary relay', async ({ page }) => {
   await boot(page);
-  await page.getByRole('button', { name: /Alice encrypts/ }).click();
-  await page.getByRole('button', { name: /Alice issues rk/ }).click();
-  await page.getByRole('button', { name: /Proxy transforms/ }).click();
+  const summary = page.getByRole('status', { name: 'Proxy exposure summary' });
+  const journal = page.locator('.journal .journal-entry');
+  const reset = page.getByRole('button', { name: 'New keys for everyone' });
+  const message = 'café ☕';
+  const payloadBytes = Buffer.byteLength(message, 'utf8') + 16;
 
-  const summary = await page.locator('.proxyview .exposure').innerText();
-  const claimed = Number(/(\d+) journal entr/.exec(summary)?.[1]);
-  const rendered = await page.locator('.journal .journal-entry').count();
-  expect(claimed).toBe(rendered);
-  // Three: the key installed, the ciphertext in, the ciphertext out.
-  expect(rendered).toBe(3);
+  for (const [scheme, delegationBytes, inputPoints, outputPoints] of [
+    ['BBS98', 32 + 2 * 48, 2 * 48, 2 * 48],
+    ['AFGH', 2 * 96 + 576, 48 + 576, 2 * 576],
+  ] as const) {
+    await switchScheme(page, scheme);
+    await page.locator('#relay-msg').fill(message);
+    await page.getByRole('button', { name: /Alice encrypts/ }).click();
+    await page.getByRole('button', { name: /Alice issues rk/ }).click();
+    await page.getByRole('button', { name: /Proxy transforms/ }).click();
+
+    await expect(journal).toHaveCount(3);
+    await expect(summary).toContainText('3 journal entries');
+    const expected = delegationBytes + inputPoints + outputPoints + 2 * (12 + payloadBytes);
+    await expect(summary).toContainText(`${expected} recorded field bytes`);
+    await expect(page.locator('.proxyview')).toContainText('The same bytes count again');
+    await expect(reset).toHaveAccessibleDescription('Generating new keys clears the relay’s journal and stored delegations.');
+    await reset.press('Enter');
+    await expect(journal).toHaveCount(0);
+    await expect(summary).toContainText('0 recorded field bytes');
+    await expect(summary).toContainText('Search pending');
+  }
+
+  const { violations } = await new AxeBuilder({ page })
+    .include('.proxyview')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  expect(violations).toEqual([]);
 });
 
 test('the proxy search follows the current input and waits for journal evidence', async ({ page }) => {

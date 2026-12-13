@@ -22,20 +22,10 @@ import {
 /**
  * The proxy, instrumented.
  *
- * The claim a proxy re-encryption demo has to earn is "the proxy never learns
- * the plaintext." Asserting it in a caption is worthless, and printing a wall
- * of hex to imply it is worse — a learner cannot tell whether the hex contains
- * the message or not, which is exactly the question.
- *
- * So this module makes the claim MEASURABLE. Every byte the proxy is handed
- * goes into `journal` before it is used, tagged with where it came from. The
- * page renders that journal verbatim as the proxy's view, and
- * `findPlaintextExposure` searches the whole journal for the learner's actual
- * message bytes. The panel's "plaintext bytes seen: 0" is the RESULT of that
- * search over everything on record, not a constant.
- *
- * `test/proxy.test.ts` runs the same search after a full delegate-transform-
- * decrypt round trip, so the property is a passing test and not a promise.
+ * Record the encoded fields of delegation keys and ciphertexts received or
+ * produced by the classroom relay. The byte search checks for a literal
+ * sequence in those fields. The journal is not a network trace or a secrecy
+ * test.
  */
 
 export type JournalKind =
@@ -50,7 +40,7 @@ export interface JournalEntry {
   readonly kind: JournalKind;
   /** Human-readable summary. Never contains message content. */
   readonly summary: string;
-  /** Every field the proxy touched, as it saw it. */
+  /** Encoded fields recorded for this entry. */
   readonly fields: readonly { readonly name: string; readonly hex: string }[];
   /** The raw bytes behind `fields`, kept for the exposure search. */
   readonly bytes: readonly Uint8Array[];
@@ -229,7 +219,7 @@ export class Proxy {
     return null;
   }
 
-  /** Total bytes the proxy has handled — the denominator for the exposure claim. */
+  /** Sum of encoded field bytes in journal entries, including repeats. */
   bytesHandled(): number {
     let n = 0;
     for (const e of this.entries) for (const b of e.bytes) n += b.length;

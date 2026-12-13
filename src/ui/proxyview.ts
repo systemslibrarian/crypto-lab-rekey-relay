@@ -4,11 +4,8 @@ import type { Lab } from './lab';
 /**
  * The persistent proxy view.
  *
- * It sits below the tabs and never unmounts, because the claim it exists to
- * support — the proxy never learns the plaintext — is a claim about
- * EVERYTHING that happened, not about the current tab. Anything any panel
- * hands the proxy is journalled here, in the order it arrived, as the bytes the
- * proxy actually saw.
+ * It sits below the tabs and accumulates recorded fields across exercises.
+ * Each entry describes fields from a key or ciphertext, or a refusal.
  *
  * The last line searches every recorded byte array for the UTF-8 byte sequence
  * currently in the Relay textarea. It reports an occurrence, not a semantic
@@ -23,7 +20,7 @@ export function renderProxyView(lab: Lab, host: HTMLElement): HTMLElement {
     el('h2', { id: 'proxyview-title', class: 'proxyview-title', text: 'The proxy’s view' }),
     el('p', {
       class: 'hint',
-      text: 'Everything the relay has been handed, this session. Persistent across tabs.',
+      text: 'Recorded fields from the local relay, including its outputs. The same bytes count again if they appear in a later entry. The journal persists across tabs.',
     }),
   ]);
   section.appendChild(head);
@@ -59,7 +56,7 @@ export function renderProxyView(lab: Lab, host: HTMLElement): HTMLElement {
       summary,
       el('p', { class: 'exposure' }, [
         el('span', { text: `${count} journal entr${count === 1 ? 'y' : 'ies'} · ` }),
-        el('span', { text: `${bytes} bytes handled · ` }),
+        el('span', { text: `${bytes} recorded field bytes · ` }),
         el('span', { class: `pill ${style}`, text: label }),
       ]),
       hit

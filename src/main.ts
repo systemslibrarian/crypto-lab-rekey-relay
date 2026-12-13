@@ -79,7 +79,7 @@ intro.appendChild(
 );
 intro.appendChild(
   p(
-    'That tool is called a re-encryption key. This page builds real ones over a real elliptic curve, hands them to a real relay, and lets you watch every byte the relay touches. Then it shows you the catch, which is bigger than it looks: in the original 1998 scheme, the relay and your colleague can put their two values side by side and divide out your private key.'
+    'That tool is called a re-encryption key. This page runs the group operations in your browser. Its local relay records the encoded key and ciphertext fields it receives and produces. Then it shows you the catch, which is bigger than it looks: in the original 1998 scheme, the relay and your colleague can put their two values side by side and divide out your private key.'
   )
 );
 intro.appendChild(
@@ -119,10 +119,15 @@ switcher.appendChild(
       lab.regenerate();
       lab.proxyChanged();
       renderActive();
-    }),
+    }, { 'aria-describedby': 'key-reset-scope' }),
   ])
 );
 switcher.appendChild(schemeNote);
+switcher.appendChild(el('p', {
+  id: 'key-reset-scope',
+  class: 'hint',
+  text: 'Generating new keys clears the relay’s journal and stored delegations.',
+}));
 app.appendChild(switcher);
 
 // ── Tabs ───────────────────────────────────────────────────────────────────
