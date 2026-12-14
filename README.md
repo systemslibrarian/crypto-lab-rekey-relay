@@ -124,9 +124,17 @@ Type a message, press the four relay buttons in order, and watch the exponent le
 
 ## Real-World Usage
 
-Proxy re-encryption's flagship application is the one AFGH built: **encrypted distributed storage**, where a file server holds ciphertext it cannot read and re-encrypts on demand for authorised readers. Their paper reports an implementation over Chefs, a read-only networked file system. The idea has since carried into encrypted-email forwarding, key escrow with limited scope, DRM key distribution, and blockchain-adjacent data-sharing systems where a network of proxies performs the transform.
+[AFGH’s encrypted storage prototype](https://www.ndss-symposium.org/ndss2005/improved-proxy-re-encryption-schemes-applications-secure-distributed-storage/)
+used Chefs, a read-only networked file system. The block store served encrypted file data.
+A separate access-control server re-encrypted a lockbox containing the AES content key
+for each authorized reader. The reader opened that lockbox and used the key to decrypt
+the file data. The idea also applies to encrypted-email forwarding, scoped key escrow
+and other systems that delegate access to encrypted data.
 
-It has never become ubiquitous, and the reasons are visible on this page: the collusion story is subtle, the delegation graph leaks, the revocation story is bad, and the single-hop constructions with the best security properties are exactly the ones that cannot chain. Where a system can tolerate a key server that *does* see plaintext, or can afford to re-encrypt on write, the simpler design usually wins.
+The constructions in this exhibit illustrate different delegation rules. In BBS98 the
+proxy can apply successive delegations to a ciphertext. The AFGH construction shown
+here produces a terminal ciphertext after one hop. Key rotation, access revocation and
+the privacy of the delegation graph each require their own analysis.
 
 The pairing library here, `@noble/curves`, is the same implementation used in production Ethereum and post-quantum tooling. Its latest independent audit is "at version 2.3.0, in Aug 2026, by [Trail of Bits]" with scope "everything"; this lab pins `^2.4.0`, one release past that, so the version shipped here is not itself covered. The BLS12-381 curve is the one used for Ethereum's consensus signatures, Zcash's Sapling circuits, and drand's randomness beacon.
 
