@@ -995,6 +995,9 @@ test('ordinary relay scopes its hybrid wrapper to the exhibit', async ({ page })
   await expect(disclosure).toContainText('Your text is a byte string');
   await expect(disclosure).toContainText('This wrapper is specific to the exhibit');
   await expect(disclosure).toContainText('HPKE, specified in RFC 9180');
+  await expect(disclosure).toContainText('private key to recover the secret group element M');
+  await expect(disclosure).toContainText('HKDF takes the encoding of M as input');
+  await expect(disclosure).toContainText('The unchanged public component alone cannot supply the AES key');
   const pairingHeading = page.getByText('How AFGH was moved onto an asymmetric pairing', { exact: true });
   await pairingHeading.click();
   const pairing = pairingHeading.locator('..');

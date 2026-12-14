@@ -22,10 +22,10 @@
  *
  * BE PRECISE ABOUT HOW MUCH THAT BUYS, because it is less than it looks and an
  * earlier version of this comment called it "load-bearing". It is not. In both
- * of these schemes the AAD component is ALSO the component the KEM derives its
- * key from: BBS98 recovers M as `c1 − [k]g`, AFGH as `beta / Z^(a1·k)`. Alter
- * either one and the recovered group element changes, so the derived key
- * changes, so the tag fails — with or without the AAD. Removing the binding
+ * schemes the recipient uses the ciphertext and its private key to recover M.
+ * HKDF takes the encoding of M, not the public AAD component. Changing only
+ * the AAD component also changes the recovered group element, so the existing
+ * payload fails authentication under the resulting key. Removing the binding
  * entirely and re-running the suite confirms it: only the isolated primitive
  * test in `kem.test.ts` notices.
  *

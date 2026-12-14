@@ -481,7 +481,7 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
         'The scheme carries a random group element M. HKDF-SHA-256 derives a 256-bit key from the encoding of M, and AES-256-GCM encrypts the message bytes with that key. This wrapper is specific to the exhibit. HPKE, specified in RFC 9180, defines its own encapsulation, key schedule and wire inputs. The Vectors tab checks the same WebCrypto HKDF and AES-GCM primitives. The relay wrapper is covered separately by round trips because it also supplies a fixed published extract salt and scheme-specific expand info, generates the IV, binds application AAD, and performs authenticated opening.'
       ),
       p(
-        'The AEAD is bound with additional authenticated data to the one ciphertext component the proxy must never touch, so tampering with it surfaces as an authentication failure rather than as a wrong plaintext. To be precise about how much that buys: in both of these schemes that component is also the one the key is derived from, so altering it would break decryption anyway. The binding is defence in depth, not the mechanism — and saying otherwise would be exactly the kind of claim this page is supposed to check rather than assert.'
+        'AES-GCM authenticates the unchanged ciphertext component as additional authenticated data. The recipient uses the ciphertext and its private key to recover the secret group element M, and HKDF takes the encoding of M as input. The unchanged public component alone cannot supply the AES key. Changing just that component also changes the recovered M, so its separate authentication is defense in depth for this wrapper.'
       )
     )
   );
