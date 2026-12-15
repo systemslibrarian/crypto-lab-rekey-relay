@@ -961,6 +961,8 @@ test('both ordinary relays preserve the entered UTF-8 bytes', async ({ page }) =
       expect(hexToBigint(scalar)).toBeGreaterThan(0n);
       expect(hexToBigint(scalar)).toBeLessThan(subgroupOrder);
       await expect(panel).toContainText('255-bit subgroup order');
+      await expect(panel.locator('.verdict-caution')).toContainText('The printed scalar delegates from Alice to Bob.');
+      await expect(panel.locator('.verdict-caution')).toContainText('The reverse direction uses its modular inverse');
     }
     await page.getByRole('button', { name: /Proxy transforms/ }).click();
     await expect(field('AES-GCM nonce').locator('.bytes')).toHaveText(nonce);

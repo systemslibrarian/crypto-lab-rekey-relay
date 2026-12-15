@@ -388,7 +388,7 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
         verdict(
           'caution',
           'Generating this required BOTH private keys',
-          'BBS98 rekeygen is b · a⁻¹, so Alice cannot delegate to Bob without Bob’s secret — or without a party that holds both. The scheme is interactive, and the key it produces works in both directions.'
+          'Generating this key uses both private keys. The printed scalar delegates from Alice to Bob. The reverse direction uses its modular inverse, which is why the construction is bidirectional.'
         ),
       ]);
     }

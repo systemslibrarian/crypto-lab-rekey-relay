@@ -70,7 +70,7 @@ A **persistent proxy panel** sits below the tabs and never unmounts. It logs enc
 
 **Use proxy re-encryption when** you have data encrypted at rest under one key, a storage service you do not want to trust with plaintext, and a need to grant read access to new parties over time — encrypted mail forwarding, encrypted file sharing, and distributed storage are the applications AFGH themselves name.
 
-**Compare AFGH’s delegation and security model with BBS98’s.** AFGH lets the delegator use the recipient’s public key to issue a one-way delegation. BBS98 requires both private keys to generate a bidirectional delegation key and can expose the delegator’s private key if the proxy and recipient collude. Its authors describe it as a “symmetric proxy function” requiring bilateral trust. The classroom exercise illustrates these properties.
+**Compare AFGH’s delegation and security model with BBS98’s.** AFGH lets the delegator use the recipient’s public key to issue a one-way delegation. BBS98 requires both private keys to generate the forward delegation scalar. The reverse direction uses its modular inverse. The construction can expose the delegator’s private key if the proxy and recipient collude. Its authors describe it as a “symmetric proxy function” requiring bilateral trust. The classroom exercise illustrates these properties.
 
 **Do NOT use either of these** where you need to withdraw an already-issued delegation. Neither construction on this page can. See *What Can Go Wrong*.
 
