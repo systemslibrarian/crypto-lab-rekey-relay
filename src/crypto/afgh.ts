@@ -125,8 +125,8 @@ export async function encryptLevel2(
  * `component` selects which secret opens it. Under a1 it is Alice's own private
  * mail — nothing a proxy ever touches, and the ciphertext this lab uses to show
  * what survives a collusion. Under a2 it is byte-shaped exactly like a
- * re-encryption, which is what AFGH call proxy invisibility: the recipient
- * cannot tell whether a proxy was involved.
+ * re-encryption at the group-component level. AFGH discuss proxy invisibility
+ * for their abstract scheme. The exhibit separately records hop metadata.
  */
 export async function encryptLevel1(
   target: AfghPublicKey,

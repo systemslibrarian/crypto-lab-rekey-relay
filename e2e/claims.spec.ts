@@ -530,6 +530,31 @@ test('the One Hop chain verdict agrees with the rows it is counting', async ({ p
   await expect(page.locator('#panel-onehop .verdict-caution')).toContainText('Three transforms');
 });
 
+test('an ordinary One Hop run needs matching readback to earn its verdict', async ({ page }) => {
+  await boot(page);
+  await switchScheme(page, 'AFGH');
+  await page.getByRole('tab', { name: /One Hop/ }).click();
+  const chain = page.getByRole('button', { name: 'Relay it down the chain' });
+  const result = page.getByRole('status', { name: 'Chain result' });
+  await chain.click();
+  await expect(result.locator('.verdict-pass')).toContainText('stopped at Bob → Carol');
+
+  await page.evaluate(() => {
+    const decrypt = crypto.subtle.decrypt.bind(crypto.subtle);
+    crypto.subtle.decrypt = async () => {
+      crypto.subtle.decrypt = decrypt;
+      return new TextEncoder().encode('Different classroom bytes').buffer;
+    };
+  });
+  await chain.click();
+  await expect(result.locator('.edge')).toHaveCount(3);
+  await expect(result.locator('.verdict-fail')).toContainText('Readback did not match');
+  await expect(result.locator('.verdict-pass')).toHaveCount(0);
+  const accessibility = await new AxeBuilder({ page }).include('#panel-onehop')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(accessibility.violations).toEqual([]);
+});
+
 test('a pending One Hop chain cannot repopulate the journal after new keys', async ({ page }) => {
   await boot(page);
   await page.getByRole('tab', { name: /One Hop/ }).click();

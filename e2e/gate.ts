@@ -880,7 +880,7 @@ export async function driveAllStates(page: Page, label: string): Promise<void> {
 
   await page.getByRole('button', { name: /Relay it down the chain/ }).click();
   await expect(page.locator('#panel-onehop .verdict-caution')).toContainText(
-    'The chain never stopped'
+    'All three hops completed'
   );
   await scanAt('One Hop/BBS98: three hops, no limit reached');
 

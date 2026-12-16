@@ -170,8 +170,9 @@ export interface AfghCiphertextL1 {
   readonly beta: GTElement;
   /**
    * Which secret component opens it: 1 for a native encryption under a1, 2 for
-   * a native encryption under a2 AND for everything a proxy produces. The two
-   * are indistinguishable, which is what AFGH call proxy invisibility.
+   * a native encryption under a2 and for a ciphertext the proxy produces.
+   * Its group fields use the same form in either case. The lab tracks hops
+   * separately.
    */
   readonly component: 1 | 2;
   readonly holder: AfghPublicKey;

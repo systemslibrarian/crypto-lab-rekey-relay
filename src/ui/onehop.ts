@@ -1,6 +1,7 @@
 import * as afgh from '../crypto/afgh';
 import * as bbs98 from '../crypto/bbs98';
 import { scalarToHex } from '../crypto/group';
+import { utf8 } from '../crypto/kem';
 import type { AfghCiphertext, AnyCiphertext } from '../crypto/types';
 import {
   button,
@@ -24,9 +25,9 @@ import type { Actor, Lab } from './lab';
  * Two schemes, one experiment: relay the same ciphertext down a chain
  * Alice to Bob to Carol to Dave, and watch where it stops.
  *
- * BBS98 never stops. A re-encrypted BBS98 ciphertext is the same shape as a
- * fresh one — one ciphertext space, one decryption algorithm — so it hops
- * forever at constant size. It is also transitive, which is worse than it
+ * A transformed BBS98 ciphertext remains in the input format of the next
+ * transform. This chain tries three successive hops. The exhibit records
+ * the hops separately. The scheme is also transitive, which is worse than it
  * sounds: the proxy can MULTIPLY two re-encryption keys together and mint a
  * third that nobody issued. Blaze, Bleumer and Strauss say so themselves:
  * "The proxy relationship is necessarily transitive. If there are public proxy
@@ -103,6 +104,7 @@ export function renderOneHop(lab: Lab, host: HTMLElement): void {
     const generation = ++chainGeneration;
     const text = lab.message;
     const rows: HTMLElement[] = [];
+    replace(out, p('Running the relay chain.'));
     let ct: AnyCiphertext =
       lab.scheme === 'bbs98'
         ? await bbs98.encrypt(lab.bbs('Alice'), text)
@@ -113,6 +115,7 @@ export function renderOneHop(lab: Lab, host: HTMLElement): void {
     rows.push(chainRow('encrypted to Alice', 'ok', describeLevel(ct)));
 
     let stoppedAt: { at: string; code: string; detail: string } | null = null;
+    let holder = CHAIN[0]!;
 
     for (let i = 0; i < CHAIN.length - 1; i++) {
       const from = CHAIN[i]!;
@@ -130,12 +133,12 @@ export function renderOneHop(lab: Lab, host: HTMLElement): void {
         break;
       }
       ct = result.value;
+      holder = to;
       rows.push(chainRow(`${from} → ${to}`, 'ok', describeLevel(ct)));
     }
     lab.proxyChanged();
 
     // Whoever holds it now: can they read it?
-    const holder = stoppedAt ? CHAIN[rowsSuccessCount(rows) - 1]! : CHAIN[CHAIN.length - 1]!;
     let read: string | null = null;
     if (ct.scheme === 'bbs98') {
       read = await bbs98.decrypt(lab.bbs(holder), ct);
@@ -145,22 +148,46 @@ export function renderOneHop(lab: Lab, host: HTMLElement): void {
     }
     if (!out.isConnected || generation !== chainGeneration) return;
 
-    replace(
-      out,
-      list('edges', rows),
-      stoppedAt
-        ? verdict(
-            'pass',
-            `The chain stopped at ${stoppedAt.at}`,
-            `${stoppedAt.detail} Alice delegated to Bob and to nobody else, and that is exactly as far as her ciphertext travelled. ${holder} can still read it: "${read ?? '(no)'}"`,
-            stoppedAt.code
-          )
-        : verdict(
-            'caution',
-            'The chain never stopped',
-            `Three transforms, no limit reached, ciphertext the same size throughout. ${holder} — two people past anyone Alice ever agreed to — reads: "${read ?? '(no)'}". BBS98 has one ciphertext space and one decryption algorithm, so a re-encrypted ciphertext is indistinguishable from a fresh one and re-encrypts again.`
-          )
-    );
+    const chain = list('edges', rows);
+    const expectedStop =
+      ct.scheme === 'afgh' && holder === 'Bob' && stoppedAt?.code === 'ALREADY_REENCRYPTED';
+    if ((ct.scheme === 'afgh' && !expectedStop) || (ct.scheme === 'bbs98' && stoppedAt)) {
+      replace(out, chain, verdict(
+        'fail',
+        'Unexpected chain result',
+        stoppedAt?.detail ?? 'The AFGH chain continued past the expected second-hop refusal.',
+        stoppedAt?.code
+      ));
+      return;
+    }
+    const sent = utf8.encode(text);
+    const returned = utf8.encode(read ?? '');
+    if (read === null || sent.length !== returned.length || !sent.every((byte, i) => byte === returned[i])) {
+      replace(out, chain, verdict(
+        'fail',
+        'Readback did not match',
+        read === null
+          ? `${holder} could not open the final ciphertext.`
+          : `${holder} opened it, but the returned text differed from the message that started this run.`,
+        stoppedAt?.code
+      ));
+      return;
+    }
+    if (stoppedAt) {
+      replace(out, chain, verdict(
+        'pass',
+        `The chain stopped at ${stoppedAt.at}`,
+        `${stoppedAt.detail} ${holder} confirmed the original message: "${read}".`,
+        stoppedAt.code
+      ));
+      return;
+    }
+    replace(out, chain, verdict(
+      'caution',
+      'All three hops completed',
+      `Three transforms used the same ciphertext format. ${holder} confirmed the original message: "${read}". ` +
+        'Each transformed ciphertext could enter the next step. The exhibit also records which hops happened.'
+    ));
   }
 
   async function compose(): Promise<void> {
@@ -264,8 +291,4 @@ function chainRow(label: string, state: 'ok' | 'stop', detail: string): HTMLElem
     el('span', { text: label }),
     el('span', { class: 'edge-meta', text: detail }),
   ]);
-}
-
-function rowsSuccessCount(rows: HTMLElement[]): number {
-  return rows.filter((r) => !r.className.includes('edge-revoked')).length;
 }
