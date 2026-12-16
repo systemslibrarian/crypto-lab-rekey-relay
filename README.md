@@ -60,7 +60,7 @@ AFGH is written for a *symmetric* pairing `e: G × G → GT`. BLS12-381 is Type-
 
 In the exhibit tabs, use Left or Right Arrow to move focus and Enter or Space to open the focused exhibit. Tab moves from the tab list into the open panel.
 
-The Relay result compares the before-and-after bytes of the unchanged ciphertext component, AES-GCM nonce, ciphertext and tag. The recipient recovers the secret group element M with its private key and supplies the encoding of M to HKDF. An ordinary round trip tests correctness for the displayed inputs.
+The Relay result compares the before-and-after bytes of the unchanged ciphertext component, AES-GCM nonce, ciphertext and tag. The recipient recovers the secret group element M with its private key and supplies the encoding of M to HKDF. An ordinary round trip tests correctness for the displayed inputs. The plaintext readback preserves line breaks and spaces so you can compare it with what Alice entered.
 
 A **persistent proxy panel** sits below the tabs and never unmounts. It logs encoded fields from the local relay, including its outputs. The byte count sums the recorded fields, counting repeated bytes separately. New keys clear the journal and stored delegations. Its byte search follows the current Relay input and checks each recorded field, including bytes beyond the journal's abbreviated display. An empty message skips the search, and a new journal shows a pending search until the proxy has recorded bytes. Editing the message preserves the journal and retires the ordinary relay result. Unrelated binary fields can match by chance, especially for short messages. A zero count for the current input and journal cannot establish secrecy.
 

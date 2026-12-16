@@ -623,6 +623,11 @@ label {
   word-break: break-all;
 }
 
+.relay-plaintext {
+  white-space: pre-wrap;
+  word-break: normal;
+}
+
 .bytes-same {
   border-color: var(--ok);
 }

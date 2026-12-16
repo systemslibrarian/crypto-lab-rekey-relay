@@ -983,7 +983,7 @@ test('exactly one h1, and the head metadata matches the lab', async ({ page }) =
 
 test('both ordinary relays preserve the entered UTF-8 bytes', async ({ page }) => {
   await boot(page);
-  const message = '\uFEFF é🔐 ';
+  const message = '\uFEFF é\n  🔐 ';
   for (const scheme of ['BBS98', 'AFGH'] as const) {
     await switchScheme(page, scheme);
     await page.locator('#relay-msg').fill(message);
@@ -1032,12 +1032,20 @@ test('both ordinary relays preserve the entered UTF-8 bytes', async ({ page }) =
     if (scheme === 'BBS98') {
       await expect(panel).toContainText('Bob subtracts that point from c1 to recover M.');
     }
-    expect(await panel.locator('.bytes-same').textContent()).toBe(message);
+    const readback = panel.locator('.relay-plaintext');
+    await expect(readback).toHaveCount(2);
+    for (const value of await readback.all()) {
+      expect(await value.textContent()).toBe(message);
+      expect(await value.innerText()).toBe(message);
+    }
     const length = Buffer.byteLength(message, 'utf8');
     await expect(panel.locator('.verdict-pass')).toContainText(
       `${length} UTF-8 bytes in, ${length} UTF-8 bytes out`
     );
   }
+  const scan = await new AxeBuilder({ page }).include('#panel-relay .relay-plaintext')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
 });
 
 test('ordinary relay scopes its hybrid wrapper to the exhibit', async ({ page }) => {

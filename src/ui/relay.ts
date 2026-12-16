@@ -261,11 +261,11 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
       el('div', { class: 'grid-2' }, [
         el('div', {}, [
           el('span', { class: 'field-name', text: 'what Alice typed' }),
-          el('div', { class: 'bytes', text: typed }),
+          el('div', { class: 'bytes relay-plaintext', text: typed }),
         ]),
         el('div', {}, [
           el('span', { class: 'field-name', text: 'what Bob decrypted' }),
-          el('div', { class: `bytes ${match ? 'bytes-same' : 'bytes-diff'}`, text: got ?? '(decryption failed)' }),
+          el('div', { class: `bytes relay-plaintext ${match ? 'bytes-same' : 'bytes-diff'}`, text: got ?? '(decryption failed)' }),
         ]),
       ]),
       match
