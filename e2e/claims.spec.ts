@@ -732,6 +732,33 @@ test('the vectors summary count matches the rows it is counting', async ({ page 
   await expect(page.locator('#panel-vectors .intro')).toContainText('They do not run the relay wrapper itself');
 });
 
+test('the exact-order self-check explains why the identity must fail', async ({ page }) => {
+  await boot(page);
+  await page.evaluate(() => {
+    const encrypt = crypto.subtle.encrypt.bind(crypto.subtle);
+    let calls = 0;
+    crypto.subtle.encrypt = async (...args) => {
+      // Let the two published AES fixtures finish and hold the independent
+      // scheme transcription work at its first encryption.
+      if (++calls === 3) {
+        document.documentElement.dataset.transcriptionPending = 'true';
+        return new Promise<ArrayBuffer>(() => {});
+      }
+      return encrypt(...args);
+    };
+  });
+  await page.getByRole('tab', { name: /Vectors/ }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-transcription-pending', 'true');
+  const panel = page.locator('#panel-vectors');
+  const order = panel.locator('.kat').filter({ hasText: 'Z has order exactly r: Z ≠ 1 and Z^r = 1' });
+  await expect(order).toHaveClass(/kat-pass/);
+  await expect(order).toContainText('The identity has order one. Since r is prime');
+  await expect(panel.locator('.verdict-pass')).toHaveCount(0);
+  const scan = await new AxeBuilder({ page }).include('#panel-vectors')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 // ── Retirement, and the no-op guard ───────────────────────────────────────
 
 test('editing the message retires the verdict AND says it was retired', async ({ page }) => {

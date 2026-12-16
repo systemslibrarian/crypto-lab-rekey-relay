@@ -12,7 +12,7 @@ import {
   gtPow,
   gtToBytes,
   hexToBytes,
-  isInGT,
+  hasExactGTOrder,
   ORDER,
   pair,
   scalarToHex,
@@ -31,9 +31,8 @@ import { card, details, el, h3, kicker, liveRegion, p, replace, verdict } from '
  *     proper sense, because the answer comes from somewhere other than this
  *     code.
  *
- *  2. SELF-CHECKS. Properties recomputed two ways and compared — pairing
- *     bilinearity, GT's order. No document supplies the answer, so they are
- *     kept in their own table rather than inflating the first one's count.
+ *  2. SELF-CHECKS. Pairing bilinearity and the exact order of the
+ *     generator Z. These are algebraic checks of this implementation.
  *
  *  3. SCHEME TRANSCRIPTION CHECKS. BBS98 and AFGH have NO standardized
  *     vectors: no RFC, no FIPS, no CAVP set, and neither paper publishes one.
@@ -59,7 +58,7 @@ export function renderVectors(host: HTMLElement): void {
   intro.appendChild(h3('Checked here, in your browser, right now'));
   intro.appendChild(
     p(
-      'Everything on this page rests on three standardized pieces: the BLS12-381 curve, HKDF-SHA-256, and AES-256-GCM. The rows below exercise the same @noble/curves arithmetic and direct WebCrypto primitives the demo uses. They do not run the relay wrapper itself: its fixed published extract salt, scheme-specific expand info, generated IV, application AAD and authenticated opening are covered by separate wrapper-level round trips.'
+      'The relay uses BLS12-381 group arithmetic, HKDF-SHA-256, and AES-256-GCM. The rows below exercise the same @noble/curves arithmetic and direct WebCrypto primitives the demo uses. They do not run the relay wrapper itself: its fixed published extract salt, scheme-specific expand info, generated IV, application AAD and authenticated opening are covered by separate wrapper-level round trips.'
     )
   );
   intro.appendChild(
@@ -99,8 +98,6 @@ export function renderVectors(host: HTMLElement): void {
   async function run(): Promise<void> {
     const specRows = await specVectors();
     const selfRows = selfChecks();
-    const transRows = await transcriptionVectors();
-    const all = [...specRows, ...selfRows, ...transRows];
     replace(
       out,
       el('h4', {
@@ -108,9 +105,14 @@ export function renderVectors(host: HTMLElement): void {
       }),
       el('div', {}, specRows.map(rowNode)),
       el('h4', {
-        text: `Self-checks, computed two ways (no document supplies the answer) — ${selfRows.filter(passing).length} / ${selfRows.length}`,
+        text: `Mathematical self-checks (no document supplies the answer) — ${selfRows.filter(passing).length} / ${selfRows.length}`,
       }),
-      el('div', {}, selfRows.map(rowNode)),
+      el('div', {}, selfRows.map(rowNode))
+    );
+
+    const transRows = await transcriptionVectors();
+    const all = [...specRows, ...selfRows, ...transRows];
+    out.append(
       el('h4', {
         text: `Scheme transcription checks (not specification vectors) — ${transRows.filter(passing).length} / ${transRows.length}`,
       }),
@@ -251,7 +253,7 @@ async function specVectors(): Promise<Row[]> {
 }
 
 /**
- * Properties with no published answer, computed two ways and compared.
+ * Algebraic properties checked on the browser's group implementation.
  *
  * These are NOT known-answer tests and they are not counted as such. They earn
  * their place because a failure here would invalidate everything above and
@@ -261,10 +263,10 @@ async function specVectors(): Promise<Row[]> {
 function selfChecks(): Row[] {
   return [
     {
-      name: 'GT has order exactly r: Z^r is the identity of Fp12',
-      source: 'computed — the raw field power, NOT the mod-r-reducing helper',
+      name: 'Z has order exactly r: Z ≠ 1 and Z^r = 1',
+      source: 'The identity has order one. Since r is prime, any other element whose raw r-th power is the identity has order r.',
       expected: 'true',
-      actual: String(isInGT(Z) && bls.fields.Fp12.eql(bls.fields.Fp12.pow(Z, ORDER), bls.fields.Fp12.ONE)),
+      actual: String(hasExactGTOrder(Z)),
     },
     {
       name: 'Pairing bilinearity: e([7]g1, [11]g2) = Z^77',

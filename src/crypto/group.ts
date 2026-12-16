@@ -158,6 +158,11 @@ export function isInGT(x: GTElement): boolean {
   return Fp12.eql(Fp12.pow(x, ORDER), Fp12.ONE);
 }
 
+/** In the prime-order target subgroup, only the identity has order one. */
+export function hasExactGTOrder(x: GTElement): boolean {
+  return !Fp12.eql(x, Fp12.ONE) && isInGT(x);
+}
+
 /** Parse a GT element from the wire, rejecting anything outside the subgroup. */
 export function gtFromBytes(b: Uint8Array): GTElement {
   if (b.length !== GT_BYTES) throw new RangeError(`expected ${GT_BYTES} bytes, got ${b.length}`);

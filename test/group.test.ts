@@ -17,6 +17,8 @@ import {
   gtPow,
   gtToBytes,
   hexToBytes,
+  hasExactGTOrder,
+  isInGT,
   invScalar,
   isValidScalar,
   mulScalar,
@@ -137,6 +139,12 @@ describe('the three groups', () => {
     expect(Fp12.eql(Fp12.pow(Z, ORDER), Fp12.ONE)).toBe(true);
     // And the reduction itself is worth pinning, since three modules rely on it.
     expect(gtEquals(gtPow(Z, ORDER + 5n), gtPow(Z, 5n))).toBe(true);
+  });
+
+  it('distinguishes exact order r from membership in GT', () => {
+    expect(isInGT(Fp12.ONE)).toBe(true);
+    expect(hasExactGTOrder(Fp12.ONE)).toBe(false);
+    expect(hasExactGTOrder(Z)).toBe(true);
   });
 
   it('GT multiplication and division invert each other', () => {
