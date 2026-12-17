@@ -317,7 +317,10 @@ test('AFGH: the key half changes GROUP, and the page says so only when it does',
   const alphaBefore = await fieldHex(page, '#panel-relay', 'alpha — key half (G1');
   // 48 bytes compressed in G1.
   expect(alphaBefore.length).toBe(96);
-  await expect(page.locator('#panel-relay')).not.toContainText('changed GROUP');
+  // Before any transform the key half is still in G1, so the page must not
+  // announce a group change yet.
+  await expect(page.locator('#panel-relay')).not.toContainText('key half moved from');
+  await expect(page.locator('#panel-relay')).not.toContainText('GT encoding');
 
   await page.getByRole('button', { name: /Alice issues rk/ }).click();
   await page.getByRole('button', { name: /Proxy transforms/ }).click();
@@ -325,10 +328,14 @@ test('AFGH: the key half changes GROUP, and the page says so only when it does',
   const alphaAfter = await fieldHex(page, '#panel-relay', 'alpha — key half (GT');
   // 576 bytes in GT.
   expect(alphaAfter.length).toBe(1152);
-  await expect(page.locator('#panel-relay')).toContainText('changed GROUP');
-  // The claim in the prose must match the byte counts on screen.
-  await expect(page.locator('#panel-relay .step-note').last()).toContainText('48 bytes in G1');
-  await expect(page.locator('#panel-relay .step-note').last()).toContainText('576 bytes in GT');
+  // The prose names the group change, and its byte counts must match the
+  // field lengths measured above (48 compressed G1 bytes, 576 GT bytes).
+  const note = page.locator('#panel-relay .step-note').last();
+  await expect(note).toContainText('key half moved from the 48-byte G1 encoding to the 576-byte GT encoding');
+  // And it explains the consequence without the old, overstated "one-way"
+  // framing: the level-1 result cannot be relayed again.
+  await expect(note).toContainText('cannot be relayed again');
+  await expect(note).not.toContainText('one-way');
 });
 
 // ── Every failure path names its actual cause ─────────────────────────────

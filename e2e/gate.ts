@@ -343,8 +343,15 @@ export async function boot(page: Page, theme: 'dark'): Promise<void> {
   await expect(page.getByRole('button', { name: /Corrupt the rk/ })).toBeDisabled();
 
   // ── The persistent proxy panel, in its empty state ──────────────────────
+  // Nothing has been recorded, so the page must not report a zero-occurrence
+  // search result: with an empty journal there is nothing to search, and a
+  // green "0" would be a vacuous secrecy signal. It says the search is pending.
   await expect(page.locator('.proxyview')).toHaveCount(1);
-  await expect(page.locator('.proxyview .pill-ok')).toContainText('message-byte occurrences: 0');
+  const exposure = page.getByRole('status', { name: 'Proxy exposure summary' });
+  await expect(exposure).toContainText('0 recorded field bytes');
+  await expect(exposure).toContainText('Search pending');
+  await expect(exposure).not.toContainText('message-byte occurrences: 0');
+  await expect(page.locator('.proxyview .pill-ok')).toHaveCount(0);
 
   // ── Disclosures ship shut ───────────────────────────────────────────────
   await expect(page.locator('details[open]')).toHaveCount(0);
@@ -987,7 +994,11 @@ export async function driveAllStates(page: Page, label: string): Promise<void> {
 
   // ── A fresh cast, which clears the proxy and every panel ────────────────
   await page.getByRole('button', { name: 'New keys for everyone' }).click();
-  await expect(page.locator('.proxyview .pill-ok')).toContainText('message-byte occurrences: 0');
+  // The cleared journal holds no bytes, so the search is pending again, not "0".
+  const exposureAfterReset = page.getByRole('status', { name: 'Proxy exposure summary' });
+  await expect(exposureAfterReset).toContainText('0 recorded field bytes');
+  await expect(exposureAfterReset).toContainText('Search pending');
+  await expect(page.locator('.proxyview .pill-ok')).toHaveCount(0);
   await scanAt('every key regenerated and the proxy record cleared');
 
   // ── Vectors ─────────────────────────────────────────────────────────────
