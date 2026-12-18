@@ -762,6 +762,13 @@ test('the vectors summary count matches the rows it is counting', async ({ page 
   expect(await page.locator('#panel-vectors .kat-fail').count()).toBe(0);
   expect(totalPassing).toBe(totalClaimed);
   await expect(page.locator('#panel-vectors .intro')).toContainText('They do not run the relay wrapper itself');
+  await expect(page.locator('#panel-vectors .verdict-pass')).toContainText('matched their expected results');
+  const provenance = page.getByText('Where the BBS98 and AFGH transcription checks come from', { exact: true });
+  await provenance.press('Enter');
+  await expect(page.getByText(/Saving output from the same implementation can detect later changes/)).toBeVisible();
+  const scan = await new AxeBuilder({ page }).include('#panel-vectors')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
 });
 
 test('the exact-order self-check explains why the identity must fail', async ({ page }) => {

@@ -34,8 +34,8 @@ import { card, details, el, h3, kicker, liveRegion, p, replace, verdict } from '
  *  2. SELF-CHECKS. Pairing bilinearity and the exact order of the
  *     generator Z. These are algebraic checks of this implementation.
  *
- *  3. SCHEME TRANSCRIPTION CHECKS. BBS98 and AFGH have NO standardized
- *     vectors: no RFC, no FIPS, no CAVP set, and neither paper publishes one.
+ *  3. SCHEME TRANSCRIPTION CHECKS. The cited BBS98 and AFGH papers give the
+ *     scheme equations. The rows here use independently derived toy inputs.
  *     These rows use small hand-checkable scalars to catch the two exponents
  *     most often mis-copied from the literature, and — this matters — they run
  *     through `bbs98.ts` and `afgh.ts` rather than re-implementing the
@@ -63,7 +63,7 @@ export function renderVectors(host: HTMLElement): void {
   );
   intro.appendChild(
     p(
-      'The schemes themselves have no such vectors anywhere in the literature, so the third table below is labelled for what it is — transcription checks, not known-answer tests — and the self-checks in between are kept separate rather than counted as published vectors.'
+      'The third table checks this implementation against small examples derived from the BBS98 and AFGH equations. The published specification vectors and the mathematical self-checks have separate totals.'
     )
   );
   host.appendChild(intro);
@@ -74,12 +74,12 @@ export function renderVectors(host: HTMLElement): void {
 
   host.appendChild(
     details(
-      'Why there are no BBS98 or AFGH known-answer tests, and what stands in for them',
+      'Where the BBS98 and AFGH transcription checks come from',
       p(
-        'A known-answer test is only worth something when the answer comes from somewhere other than the code being tested. For AES-GCM that source is the specification; for HKDF it is RFC 5869; for BLS12-381 it is draft-irtf-cfrg-pairing-friendly-curves. For BBS98 and AFGH there is no such document — neither paper publishes a vector, and no standards body has ever profiled either scheme.'
+        'An independently sourced expected result checks the implementation against a reference. This exhibit uses published examples from the GCM specification, RFC 5869 for HKDF, and the pairing-friendly-curves draft for BLS12-381. The cited BBS98 and AFGH papers supply the equations for the transcription checks.'
       ),
       p(
-        'Generating one by running this implementation and freezing the output would test nothing at all: it would agree with any bug present at the moment of freezing. So the third table takes a different route. It uses small scalars a learner can follow by hand, it runs them through the same modules the rest of the page uses rather than re-deriving the equations beside them, and it checks the values a mis-transcription would change — specifically the two lines most often copied wrong out of the literature.'
+        'Saving output from the same implementation can detect later changes and can preserve an existing mistake. The transcription checks here use small examples a learner can derive independently, then run those inputs through the modules used by the relay.'
       ),
       p(
         'The first is BBS98’s re-encryption key orientation. It is b·a⁻¹. The reciprocal, a·b⁻¹, appears in the SAME paper, for the identification and signature cryptosystems, where the roles are reversed — so a reader skimming the paper can pick up the wrong one and produce a scheme that fails only at the second party.'
@@ -121,7 +121,7 @@ export function renderVectors(host: HTMLElement): void {
         ? verdict(
             'pass',
             'Every vector recomputed and matched',
-            `${specRows.length} published vectors, ${selfRows.length} self-checks and ${transRows.length} transcription checks, all compared byte for byte in this browser. The repository's unit suite runs these plus ${5} more published vectors that need no interactive surface: HKDF Test Case 2, GCM Test Cases 14 and 15, and both generators' affine coordinates.`
+            `${specRows.length} published vectors, ${selfRows.length} self-checks and ${transRows.length} transcription checks matched their expected results in this browser. The repository's unit suite runs these plus five more published vectors: HKDF Test Case 2, GCM Test Cases 14 and 15, and both generators' affine coordinates.`
           )
         : verdict('fail', 'A vector did not match', 'This build is broken. Do not trust anything else on the page.')
     );
