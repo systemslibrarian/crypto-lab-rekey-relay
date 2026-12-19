@@ -724,6 +724,7 @@ test('an interrupted key refresh preserves the honest relay and announces retry'
 });
 
 test('the proxy journal entry and recorded byte counts match the ordinary relay', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
   await boot(page);
   const summary = page.getByRole('status', { name: 'Proxy exposure summary' });
   const journal = page.locator('.journal .journal-entry');
@@ -745,6 +746,14 @@ test('the proxy journal entry and recorded byte counts match the ordinary relay'
     await expect(summary).toContainText('3 journal entries');
     const expected = delegationBytes + inputPoints + outputPoints + 2 * (12 + payloadBytes);
     await expect(summary).toContainText(`${expected} recorded field bytes`);
+    const fieldRows = await journal.locator('.journal-fields li').allTextContents();
+    const printedFieldSizes = fieldRows.map(text => Number(/\((\d+) bytes\):/.exec(text)?.[1]));
+    expect(printedFieldSizes.reduce((sum, size) => sum + size, 0)).toBe(expected);
+    if (scheme === 'AFGH') {
+      expect(fieldRows.some(text => /\(576 bytes\): [0-9a-f]{96}…$/.test(text))).toBe(true);
+    }
+    await expect(page.locator('.proxyview')).toContainText('Long hex values show a prefix.');
+
     await expect(page.locator('.proxyview')).toContainText('The same bytes count again');
     await expect(page.locator('#relay-msg')).toHaveAccessibleDescription(/Editing the message or pressing Reset clears the current steps and result.*leave the proxy journal and stored delegations in place/);
     const read = page.getByRole('button', { name: /Bob decrypts/ });

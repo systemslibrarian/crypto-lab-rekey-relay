@@ -20,7 +20,7 @@ export function renderProxyView(lab: Lab, host: HTMLElement): HTMLElement {
     el('h2', { id: 'proxyview-title', class: 'proxyview-title', text: 'The proxy’s view' }),
     el('p', {
       class: 'hint',
-      text: 'Recorded fields from the local relay, including its outputs. The same bytes count again if they appear in a later entry. The journal persists across tabs.',
+      text: 'Recorded fields from the local relay, including its outputs. The same bytes count again if they appear in a later entry. Long hex values show a prefix. The displayed sizes count the full fields. The journal persists across tabs.',
     }),
   ]);
   section.appendChild(head);
@@ -93,7 +93,7 @@ export function renderProxyView(lab: Lab, host: HTMLElement): HTMLElement {
                       { class: 'journal-fields', role: 'list' },
                       e.fields.map((f) =>
                         el('li', { role: 'listitem' }, [
-                          el('span', { class: 'fname', text: `${f.name}: ` }),
+                          el('span', { class: 'fname', text: `${f.name} (${f.hex.length / 2} bytes): ` }),
                           el('span', { text: f.hex.length > 96 ? `${f.hex.slice(0, 96)}…` : f.hex }),
                         ])
                       )
