@@ -74,9 +74,10 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
     reset('retired');
   });
 
-  const out = liveRegion('Relay result');
+  const out = el('div', { role: 'region', 'aria-label': 'Relay result' });
   const ledgerBox = el('div');
-  const stepNote = el('p', { class: 'step-note' });
+  const stepNote = liveRegion('Relay step status');
+  stepNote.className = 'step-note';
 
   const bEncrypt = button('1 · Alice encrypts', () => void encrypt(), { class: 'btn-primary' });
   const bRekey = button('2 · Alice issues rk', () => void issue(), { disabled: true });
@@ -137,6 +138,7 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
     } catch {
       if (operation !== generation) return;
       reset();
+      stepNote.textContent = 'Alice could not encrypt this message. Try step 1 again.';
       replace(out, verdict('fail', 'Alice could not encrypt this message', 'Try step 1 again.'));
       return;
     }
@@ -186,6 +188,7 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
     if (!lab.proxy.hasKey(id)) {
       const installed = lab.proxy.install(rk);
       if (!installed.ok) {
+        stepNote.textContent = 'The proxy refused the delegation key. Details appear in the result.';
         replace(out, verdict('fail', 'The proxy refused the key', installed.detail, installed.code));
         lab.proxyChanged();
         return;
@@ -195,17 +198,21 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
     const result = lab.proxy.transform(id, state.ct);
     lab.proxyChanged();
     if (!result.ok) {
+      stepNote.textContent = 'The proxy refused the transformation. Details appear in the result.';
       replace(out, verdict('fail', 'The proxy refused', result.detail, result.code));
       return;
     }
     state.hopped = result.value;
     setStep(3);
-    stepNote.textContent = 'The proxy has transformed the ciphertext. Try Bob’s key in step 4.';
+    const unchanged = sameMessageFields(state.ct, result.value);
+    stepNote.textContent = unchanged
+      ? 'The proxy transformed the ciphertext and the message fields match. Try Bob’s key in step 4.'
+      : 'The proxy transformed the ciphertext, but the message fields differ. Check the result.';
     showLedger('transformed');
     replace(
       out,
       ctFields(result.value, state.ct),
-      sameMessageFields(state.ct, result.value)
+      unchanged
         ? verdict(
             'pass',
             'Transformed — the message half did not move',
@@ -247,7 +254,6 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
     ) return;
     if (got !== null) {
       setStep(4);
-      stepNote.textContent = 'Bob’s readback is ready. Change the message or start again for a new comparison.';
       showLedger('decrypted');
     } else {
       stepNote.textContent = 'The read did not return plaintext. Try step 4 again or start a new comparison.';
@@ -256,6 +262,11 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
     const received = utf8.encode(got ?? '');
     const match = got !== null && sent.length === received.length &&
       sent.every((byte, i) => byte === received[i]);
+    if (got !== null) {
+      stepNote.textContent = match
+        ? 'Bob decrypted the message. ' + sent.length + ' UTF-8 bytes matched.'
+        : 'Bob decrypted the message, but the displayed bytes differ from the input.';
+    }
     replace(
       out,
       el('div', { class: 'grid-2' }, [
@@ -292,6 +303,9 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
     if (!bad) return;
     const installed = lab.proxy.install(bad);
     lab.proxyChanged();
+    stepNote.textContent = installed.ok
+      ? 'The proxy accepted an invalid key. See the result.'
+      : 'The proxy refused the malformed key. See the result.';
     replace(
       out,
       installed.ok
@@ -328,6 +342,9 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
     }
     const result = lab.proxy.transform(id, carolCt);
     lab.proxyChanged();
+    stepNote.textContent = result.ok
+      ? 'The proxy unexpectedly transformed Carol’s ciphertext. See the result.'
+      : 'The proxy refused the mismatched key. See the result.';
     replace(
       out,
       result.ok
@@ -359,6 +376,9 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
       msg.value !== typed ||
       lab.scheme !== hopped.scheme
     ) return;
+    stepNote.textContent = got === null
+      ? 'Alice could not open Bob’s transformed copy.'
+      : 'Alice unexpectedly opened Bob’s transformed copy. See the result.';
     replace(
       out,
       got === null

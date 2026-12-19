@@ -367,7 +367,7 @@ for (const scheme of ['BBS98', 'AFGH'] as const) {
     await page.getByRole('button', { name: /Alice encrypts/ }).click();
     await page.getByRole('button', { name: /Alice issues rk/ }).click();
 
-    const output = page.getByRole('status', { name: 'Relay result' });
+    const output = page.getByRole('region', { name: 'Relay result' });
     const corrupt = page.getByRole('button', { name: 'Corrupt the rk' });
     const transform = page.getByRole('button', { name: /Proxy transforms/ });
     const installedKeys = page.locator('.journal .kind-key', { hasText: 'KEY IN' });
@@ -1246,7 +1246,7 @@ test('starting a new encryption retires the completed run while encryption is pe
   const issue = page.getByRole('button', { name: /Alice issues rk/ });
   const transform = page.getByRole('button', { name: /Proxy transforms/ });
   const read = page.getByRole('button', { name: /Bob decrypts/ });
-  const result = page.getByRole('status', { name: 'Relay result' });
+  const result = page.getByRole('region', { name: 'Relay result' });
   await encrypt.click();
   await issue.click();
   await transform.click();
@@ -1284,7 +1284,7 @@ test('issuing a delegation again retires a pending read of the previous hop', as
   await boot(page);
   const issue = page.getByRole('button', { name: /Alice issues rk/ });
   const read = page.getByRole('button', { name: /Bob decrypts/ });
-  const result = page.getByRole('status', { name: 'Relay result' });
+  const result = page.getByRole('region', { name: 'Relay result' });
   await page.getByRole('button', { name: /Alice encrypts/ }).click();
   await issue.click();
   await page.getByRole('button', { name: /Proxy transforms/ }).click();
@@ -1317,12 +1317,15 @@ test('a repeated Bob read withdraws the earlier match until verification finishe
   await page.locator('#relay-msg').fill('Café 🔐');
   const panel = page.locator('#panel-relay');
   const read = panel.getByRole('button', { name: /Bob decrypts/ });
-  const result = panel.getByRole('status', { name: 'Relay result' });
+  const result = panel.getByRole('region', { name: 'Relay result' });
+  const status = panel.getByRole('status', { name: 'Relay step status' });
   await panel.getByRole('button', { name: /Alice encrypts/ }).click();
   await panel.getByRole('button', { name: /Alice issues rk/ }).click();
   await panel.getByRole('button', { name: /Proxy transforms/ }).click();
   await read.click();
   await expect(result).toContainText('10 UTF-8 bytes in, 10 UTF-8 bytes out');
+  await expect(result.locator('.relay-plaintext').first()).toHaveText('Café 🔐');
+  await expect(status).toHaveText('Bob decrypted the message. 10 UTF-8 bytes matched.');
   await expect(panel.locator('.ledger')).toContainText('Bob applies');
 
   await page.evaluate(() => {
@@ -1339,6 +1342,7 @@ test('a repeated Bob read withdraws the earlier match until verification finishe
   await read.press('Enter');
   await expect(page.locator('body')).toHaveAttribute('data-bob-retry-pending', 'true');
   await expect(result).toHaveText('Bob is checking the transformed ciphertext.');
+  await expect(status).toHaveText('Wait for Bob’s readback before comparing the message bytes.');
   await expect(panel.locator('.ledger')).not.toContainText('Bob applies');
   await expect(read).toBeFocused();
   const scan = await new AxeBuilder({ page }).include('#panel-relay')
@@ -1346,6 +1350,7 @@ test('a repeated Bob read withdraws the earlier match until verification finishe
   expect(scan.violations).toEqual([]);
   await page.evaluate(() => window.dispatchEvent(new Event('finish-bob-retry')));
   await expect(result).toContainText('Bob could not read it');
+  await expect(status).toContainText('The read did not return plaintext.');
   await expect(panel.locator('.ledger')).not.toContainText('Bob applies');
   await read.press('Enter');
   await expect(result).toContainText('10 UTF-8 bytes in, 10 UTF-8 bytes out');
