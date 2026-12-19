@@ -106,6 +106,7 @@ function schemeButton(scheme: Scheme, label: string): HTMLButtonElement {
 }
 
 const schemeNote = el('p', { class: 'hint' });
+const keyResetStatus = el('p', { id: 'key-reset-status', class: 'hint', role: 'status' });
 
 const switcher = card('card-tight');
 switcher.appendChild(
@@ -116,9 +117,16 @@ switcher.appendChild(
       schemeButton('afgh', 'AFGH (2005)'),
     ]),
     button('New keys for everyone', () => {
-      lab.regenerate();
+      try {
+        lab.regenerate();
+      } catch {
+        keyResetStatus.textContent =
+          'Key generation did not finish. The previous keys, delegations and results remain active. Try New keys for everyone again.';
+        return;
+      }
       lab.proxyChanged();
       renderActive();
+      keyResetStatus.textContent = 'New keys generated. The previous delegations, journal and results were cleared.';
     }, { 'aria-describedby': 'key-reset-scope' }),
   ])
 );
@@ -128,6 +136,7 @@ switcher.appendChild(el('p', {
   class: 'hint',
   text: 'Generating new keys clears the relay’s journal and stored delegations.',
 }));
+switcher.appendChild(keyResetStatus);
 app.appendChild(switcher);
 
 // ── Tabs ───────────────────────────────────────────────────────────────────

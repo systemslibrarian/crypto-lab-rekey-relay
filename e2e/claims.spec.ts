@@ -677,6 +677,52 @@ test('AFGH: the same two-step path is attempted and fails', async ({ page }) => 
   );
 });
 
+test('an interrupted key refresh preserves the honest relay and announces retry', async ({ page }) => {
+  await boot(page);
+  const panel = page.locator('#panel-relay');
+  const refresh = page.getByRole('button', { name: 'New keys for everyone' });
+  const read = panel.getByRole('button', { name: /Bob decrypts/ });
+  const status = page.locator('#key-reset-status');
+  const journal = page.locator('.journal .journal-entry');
+
+  await panel.locator('#relay-msg').fill('Library café ☕');
+  await panel.getByRole('button', { name: /Alice encrypts/ }).press('Enter');
+  await panel.getByRole('button', { name: /Alice issues rk/ }).press('Enter');
+  await panel.getByRole('button', { name: /Proxy transforms/ }).press('Enter');
+  await read.press('Enter');
+  await expect(panel.getByText('Byte-for-byte identical', { exact: true })).toBeVisible();
+
+  await page.evaluate(() => {
+    const random = crypto.getRandomValues.bind(crypto);
+    let samples = 0;
+    crypto.getRandomValues = (bytes) => {
+      if (++samples === 5) {
+        crypto.getRandomValues = random;
+        throw new DOMException('Classroom randomness unavailable', 'OperationError');
+      }
+      const sample = new Uint8Array(bytes!.buffer, bytes!.byteOffset, bytes!.byteLength);
+      sample.fill(0);
+      sample[sample.length - 1] = samples + 10;
+      return bytes;
+    };
+  });
+  await refresh.press('Enter');
+  await expect(status).toHaveAttribute('role', 'status');
+  await expect(status).toContainText('The previous keys, delegations and results remain active.');
+  await expect(refresh).toBeFocused();
+  await expect(journal).toHaveCount(3);
+  await read.press('Enter');
+  await expect(panel.getByText('Byte-for-byte identical', { exact: true })).toBeVisible();
+
+  await refresh.press('Enter');
+  await expect(status).toContainText('New keys generated');
+  await expect(journal).toHaveCount(0);
+  await expect(read).toBeDisabled();
+  const { violations } = await new AxeBuilder({ page }).include('#panel-relay').include('#key-reset-status')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+});
+
 test('the proxy journal entry and recorded byte counts match the ordinary relay', async ({ page }) => {
   await boot(page);
   const summary = page.getByRole('status', { name: 'Proxy exposure summary' });

@@ -44,14 +44,16 @@ export class Lab {
 
   /** Fresh keys for everyone. Also clears the proxy — the graph belongs to a cast. */
   regenerate(): void {
-    this.bbsCast = Object.fromEntries(CAST.map((n) => [n, bbs98.keygen(n)])) as Record<
+    const bbsCast = Object.fromEntries(CAST.map((n) => [n, bbs98.keygen(n)])) as Record<
       Actor,
       Bbs98KeyPair
     >;
-    this.afghCast = Object.fromEntries(CAST.map((n) => [n, afgh.keygen(n)])) as Record<
+    const afghCast = Object.fromEntries(CAST.map((n) => [n, afgh.keygen(n)])) as Record<
       Actor,
       AfghKeyPair
     >;
+    this.bbsCast = bbsCast;
+    this.afghCast = afghCast;
     this.proxy.reset();
   }
 
