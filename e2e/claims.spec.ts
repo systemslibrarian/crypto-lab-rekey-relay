@@ -700,6 +700,13 @@ test('the proxy journal entry and recorded byte counts match the ordinary relay'
     const expected = delegationBytes + inputPoints + outputPoints + 2 * (12 + payloadBytes);
     await expect(summary).toContainText(`${expected} recorded field bytes`);
     await expect(page.locator('.proxyview')).toContainText('The same bytes count again');
+    await expect(page.locator('#relay-msg')).toHaveAccessibleDescription(/Editing the message or pressing Reset clears the current steps and result.*leave the proxy journal and stored delegations in place/);
+    const read = page.getByRole('button', { name: /Bob decrypts/ });
+    await expect(read).toBeEnabled();
+    await page.getByRole('button', { name: 'Reset', exact: true }).press('Enter');
+    await expect(read).toBeDisabled();
+    await expect(journal).toHaveCount(3);
+    await expect(summary).toContainText(`${expected} recorded field bytes`);
     await expect(reset).toHaveAccessibleDescription('Generating new keys clears the relay’s journal and stored delegations.');
     await reset.press('Enter');
     await expect(journal).toHaveCount(0);
@@ -708,7 +715,7 @@ test('the proxy journal entry and recorded byte counts match the ordinary relay'
   }
 
   const { violations } = await new AxeBuilder({ page })
-    .include('.proxyview')
+    .include('.proxyview').include('#panel-relay')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
   expect(violations).toEqual([]);

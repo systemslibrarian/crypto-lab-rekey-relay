@@ -427,7 +427,7 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
     el('p', {
       id: 'relay-msg-hint',
       class: 'hint',
-      text: 'Whatever you type here is what the proxy panel below searches for. Editing it resets the relay.',
+      text: 'The proxy panel searches for the current message bytes. Editing the message or pressing Reset clears the current steps and result. Both actions leave the proxy journal and stored delegations in place. New keys for everyone clears both.',
     })
   );
   controls.appendChild(
