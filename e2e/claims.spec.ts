@@ -1355,3 +1355,36 @@ test('a repeated Bob read withdraws the earlier match until verification finishe
   await read.press('Enter');
   await expect(result).toContainText('10 UTF-8 bytes in, 10 UTF-8 bytes out');
 });
+
+test('the proxy journal only announces changed search evidence', async ({ page }) => {
+  await boot(page);
+  const message = page.getByRole('textbox', { name: 'Message Alice is encrypting' });
+  const summary = page.getByRole('status', { name: 'Proxy exposure summary' });
+  const proxy = page.getByRole('region', { name: 'The proxy’s view' });
+
+  await message.fill('Classroom relay sample A 🧪');
+  await page.getByRole('button', { name: /Alice encrypts/ }).click();
+  await page.getByRole('button', { name: /Alice issues rk/ }).click();
+  await page.getByRole('button', { name: /Proxy transforms/ }).click();
+  await expect(summary).toContainText('message-byte occurrences: 0');
+  await summary.evaluate(element => {
+    const observer = new MutationObserver(() => element.setAttribute('data-status-updated', 'yes'));
+    observer.observe(element, { childList: true, characterData: true, subtree: true });
+  });
+  await message.fill('Classroom relay sample B 🧪');
+  await expect(summary).toHaveText(/^3 journal entries · \d+ recorded field bytes · message-byte occurrences: 0$/);
+  await expect(summary).not.toHaveAttribute('data-status-updated', 'yes');
+  await expect(message).toBeFocused();
+  await expect(proxy.getByText(/cannot establish secrecy/)).toBeVisible();
+
+  await message.fill('');
+  await expect(summary).toContainText('Search skipped');
+  await expect(summary).toHaveAttribute('data-status-updated', 'yes');
+  await expect(proxy.getByText(/Enter a nonempty Relay message/)).toBeVisible();
+  await page.getByRole('button', { name: 'New keys for everyone' }).click();
+  await message.fill('New journal sample');
+  await expect(summary).toHaveText('0 journal entries · 0 recorded field bytes · Search pending');
+  const scan = await new AxeBuilder({ page }).include('.proxyview')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

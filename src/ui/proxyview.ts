@@ -25,8 +25,11 @@ export function renderProxyView(lab: Lab, host: HTMLElement): HTMLElement {
   ]);
   section.appendChild(head);
 
-  const summary = el('div', { role: 'status', 'aria-live': 'polite', 'aria-label': 'Proxy exposure summary' });
+  const summary = el('p', { class: 'exposure', role: 'status', 'aria-label': 'Proxy exposure summary' });
   section.appendChild(summary);
+  const details = el('div');
+  section.appendChild(details);
+  let previousExplanation: string | undefined;
 
   const journal = scrollRegion('journal', 'Proxy journal, scrollable');
   section.appendChild(journal);
@@ -52,21 +55,25 @@ export function renderProxyView(lab: Lab, host: HTMLElement): HTMLElement {
       style = 'pill-bad';
     }
 
-    replace(
-      summary,
-      el('p', { class: 'exposure' }, [
-        el('span', { text: `${count} journal entr${count === 1 ? 'y' : 'ies'} · ` }),
-        el('span', { text: `${bytes} recorded field bytes · ` }),
+    const countText = `${count} journal entr${count === 1 ? 'y' : 'ies'} · `;
+    const byteText = `${bytes} recorded field bytes · `;
+    if (summary.textContent !== countText + byteText + label) {
+      replace(summary,
+        el('span', { text: countText }),
+        el('span', { text: byteText }),
         el('span', { class: `pill ${style}`, text: label }),
-      ]),
-      hit
-        ? verdict(
-            'alarm',
-            'The message byte sequence occurs in the proxy journal',
-            `Found at journal entry ${hit.seq}, field "${hit.field}", offset ${hit.offset}. This raw byte match is a warning, not proof that the proxy learned or semantically holds the plaintext: unrelated binary data can contain the same sequence by chance, especially for short messages.`
-          )
-        : p(explanation, 'hint')
-    );
+      );
+    }
+
+    // Keep the interpretation available next to the status without repeating it on every input.
+    if (hit) {
+      explanation = `Found at journal entry ${hit.seq}, field "${hit.field}", offset ${hit.offset}. This raw byte match is a warning, not proof that the proxy learned or semantically holds the plaintext: unrelated binary data can contain the same sequence by chance, especially for short messages.`;
+    }
+    if (explanation === previousExplanation) return;
+    previousExplanation = explanation;
+    replace(details, hit
+      ? verdict('alarm', 'The message byte sequence occurs in the proxy journal', explanation)
+      : p(explanation, 'hint'));
   }
 
   function render(): void {
