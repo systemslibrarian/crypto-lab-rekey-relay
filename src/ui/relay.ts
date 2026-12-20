@@ -51,12 +51,20 @@ interface RelayState {
   installed?: string;
 }
 
+const resetStatus = {
+  fresh: 'Nothing has been encrypted yet. Press step 1 to run the real scheme against the message above.',
+  pending: 'Wait for encryption to finish before issuing the delegation key.',
+  'pending-retired': 'Message changed — the pending encryption was RETIRED before a result was shown. Press step 1 to encrypt the new text.',
+  retired: 'Message changed — the previous ciphertext and every result below it were RETIRED. Press step 1 to run the scheme against the new text.',
+};
+
 export function renderRelay(lab: Lab, host: HTMLElement): void {
   const state: RelayState = {};
   // Every awaited operation is a candidate to finish after the learner has
   // edited or reset the exercise.  The generation makes that old completion
   // ineligible to commit UI or state.
   let generation = 0;
+  let resetReason: keyof typeof resetStatus = 'fresh';
 
   const msg = el('textarea', {
     id: 'relay-msg',
@@ -71,7 +79,13 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
   msg.addEventListener('input', () => {
     if (msg.value === lab.message) return;
     lab.setMessage(msg.value);
-    reset('retired');
+    if (state.ct || resetReason === 'retired') {
+      reset('retired');
+    } else if (resetReason === 'pending' || resetReason === 'pending-retired') {
+      reset('pending-retired');
+    } else {
+      reset();
+    }
   });
 
   const out = el('div', { role: 'region', 'aria-label': 'Relay result' });
@@ -107,8 +121,9 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
     bAliceAfter.disabled = n < 3;
   }
 
-  function reset(reason: 'fresh' | 'retired' | 'pending' = 'fresh'): void {
+  function reset(reason: keyof typeof resetStatus = 'fresh'): void {
     generation += 1;
+    resetReason = reason;
     delete state.ct;
     delete state.hopped;
     delete state.bbsRk;
@@ -117,12 +132,7 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
     setStep(0);
     replace(ledgerBox);
     replace(out, reason === 'pending' ? p('Encrypting this message for Alice.') : null);
-    stepNote.textContent =
-      reason === 'retired'
-        ? 'Message changed — the previous ciphertext and every result below it were RETIRED. Press step 1 to run the scheme against the new text.'
-        : reason === 'pending'
-          ? 'Wait for encryption to finish before issuing the delegation key.'
-          : 'Nothing has been encrypted yet. Press step 1 to run the real scheme against the message above.';
+    stepNote.textContent = resetStatus[reason];
   }
 
   async function encrypt(): Promise<void> {

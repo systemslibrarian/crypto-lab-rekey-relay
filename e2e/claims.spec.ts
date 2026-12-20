@@ -862,6 +862,36 @@ test('the exact-order self-check explains why the identity must fail', async ({ 
 
 // ── Retirement, and the no-op guard ───────────────────────────────────────
 
+test('editing an unrun relay draft does not announce retired evidence', async ({ page }) => {
+  await boot(page);
+  const panel = page.locator('#panel-relay');
+  const status = panel.getByRole('status', { name: 'Relay step status' });
+  const result = panel.getByRole('region', { name: 'Relay result' });
+  const input = panel.locator('#relay-msg');
+  const encrypt = panel.getByRole('button', { name: /Alice encrypts/ });
+  const reset = panel.getByRole('button', { name: 'Reset' });
+
+  await input.fill('First draft');
+  await expect(status).toContainText('Nothing has been encrypted yet');
+  await expect(result).toBeEmpty();
+  await expect(panel.getByRole('button', { name: /Alice issues rk/ })).toBeDisabled();
+  await encrypt.press('Enter');
+  await expect(result).toContainText('Encrypted to Alice');
+  await input.fill('A new draft');
+  await input.press('End');
+  await input.press('!');
+  await expect(status).toContainText('the previous ciphertext and every result below it were RETIRED');
+  await expect(result).toBeEmpty();
+
+  await reset.press('Enter');
+  await input.fill('Draft after Reset');
+  await expect(status).toContainText('Nothing has been encrypted yet');
+  await expect(input).toBeFocused();
+  const scan = await new AxeBuilder({ page }).include('#panel-relay')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('editing the message retires the verdict AND says it was retired', async ({ page }) => {
   await boot(page);
   await page.getByRole('button', { name: /Alice encrypts/ }).click();
@@ -895,7 +925,7 @@ test('late WebCrypto completions cannot restore evidence retired by edit or rese
   await expect.poll(() => page.evaluate(() => typeof (window as unknown as { releaseEncrypt?: unknown }).releaseEncrypt)).toBe('function');
   await page.fill('#relay-msg', 'new draft while encryption is pending');
   await page.evaluate(() => (window as unknown as { releaseEncrypt: () => void }).releaseEncrypt());
-  await expect(page.locator('#panel-relay .step-note').first()).toContainText('RETIRED');
+  await expect(page.locator('#panel-relay .step-note').first()).toContainText('pending encryption was RETIRED before a result was shown');
   await expect(page.locator('#panel-relay .verdict-pass')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Alice issues rk/ })).toBeDisabled();
 
