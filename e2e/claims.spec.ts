@@ -233,7 +233,9 @@ test('the plaintext never appears in anything the page printed — with a positi
   await boot(page);
   const marker = 'ZEBRAQUARTZ-7739-PLAINTEXT-CANARY';
   await page.fill('#relay-msg', marker);
-  await expect(page.locator('#panel-relay .step-note').first()).toContainText('RETIRED');
+  await expect(page.getByRole('status', { name: 'Relay step status' })).toContainText(
+    'Nothing has been encrypted yet'
+  );
 
   await page.getByRole('button', { name: /Alice encrypts/ }).click();
   await page.getByRole('button', { name: /Alice issues rk/ }).click();
