@@ -1,0 +1,52 @@
+{
+  "checkedUtc": "2026-12-21T13:10:03.930112+00:00",
+  "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
+  "records": [
+    {
+      "doi": "10.1007/BFb0054122",
+      "crossrefDoi": "10.1007/bfb0054122",
+      "title": "Divertible protocols and atomic proxy cryptography",
+      "crossrefTitle": [
+        "Divertible protocols and atomic proxy cryptography"
+      ],
+      "authors": [
+        "Matt Blaze",
+        "Gerrit Bleumer",
+        "Martin Strauss"
+      ],
+      "year": 1998,
+      "publisher": "Springer Berlin Heidelberg",
+      "venue": "Lecture Notes in Computer Science",
+      "crossrefPages": "127-144",
+      "officialSource": "https://doi.org/10.1007/bfb0054122",
+      "crossrefSource": "https://api.crossref.org/works/10.1007/BFb0054122",
+      "catalogId": "CL15264",
+      "catalogRowAtCheck": 39666,
+      "citation": "Matt Blaze, Gerrit Bleumer, Martin Strauss. Divertible protocols and atomic proxy cryptography. Lecture Notes in Computer Science, 1998, pp. 127-144."
+    },
+    {
+      "doi": "10.1145/1127345.1127346",
+      "crossrefDoi": "10.1145/1127345.1127346",
+      "title": "Improved proxy re-encryption schemes with applications to secure distributed storage",
+      "crossrefTitle": [
+        "Improved proxy re-encryption schemes with applications to secure distributed storage"
+      ],
+      "authors": [
+        "Giuseppe Ateniese",
+        "Kevin Fu",
+        "Matthew Green",
+        "Susan Hohenberger"
+      ],
+      "year": 2006,
+      "publisher": "Association for Computing Machinery (ACM)",
+      "venue": "ACM Transactions on Information and System Security",
+      "crossrefPages": "1-30",
+      "officialSource": "https://researchwith.stevens.edu/en/publications/improved-proxy-re-encryption-schemes-with-applications-to-secure--2/",
+      "crossrefSource": "https://api.crossref.org/works/10.1145/1127345.1127346",
+      "catalogId": "CL9818",
+      "catalogRowAtCheck": 10083,
+      "editionNote": "Cites the 2006 journal edition. The separate 2005 NDSS conference version has the same authors and title; the journal DOI is not assigned to that conference version.",
+      "citation": "Giuseppe Ateniese, Kevin Fu, Matthew Green, Susan Hohenberger. Improved proxy re-encryption schemes with applications to secure distributed storage. ACM Transactions on Information and System Security, 2006, pp. 1-30."
+    }
+  ]
+}

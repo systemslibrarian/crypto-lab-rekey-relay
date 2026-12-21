@@ -1,0 +1,18 @@
+[
+  {
+    "doi": "10.1007/BFb0054122",
+    "citation": "Matt Blaze, Gerrit Bleumer, Martin Strauss. Divertible protocols and atomic proxy cryptography. Lecture Notes in Computer Science, 1998, pp. 127-144.",
+    "catalogId": "CL15264",
+    "checkedUtc": "2026-12-21",
+    "label": "Atomic proxy cryptography",
+    "note": "Original construction reference for the first delegation example."
+  },
+  {
+    "doi": "10.1145/1127345.1127346",
+    "citation": "Giuseppe Ateniese, Kevin Fu, Matthew Green, Susan Hohenberger. Improved proxy re-encryption schemes with applications to secure distributed storage. ACM Transactions on Information and System Security, 2006, pp. 1-30.",
+    "catalogId": "CL9818",
+    "checkedUtc": "2026-12-21",
+    "label": "Proxy re-encryption journal edition",
+    "note": "The 2006 journal publication of the construction used by the second relay example."
+  }
+]

@@ -222,3 +222,14 @@ Ciphertext sizes follow the same shape. A BBS98 ciphertext is 96 bytes of group 
 *One of the browser demos in the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
 
 *"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
+
+## Further reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+- **Atomic proxy cryptography.** Matt Blaze, Gerrit Bleumer, Martin Strauss. Divertible protocols and atomic proxy cryptography. Lecture Notes in Computer Science, 1998, pp. 127-144. [doi:10.1007/BFb0054122](https://doi.org/10.1007/BFb0054122). Original construction reference for the first delegation example.
+- **Proxy re-encryption journal edition.** Giuseppe Ateniese, Kevin Fu, Matthew Green, Susan Hohenberger. Improved proxy re-encryption schemes with applications to secure distributed storage. ACM Transactions on Information and System Security, 2006, pp. 1-30. [doi:10.1145/1127345.1127346](https://doi.org/10.1145/1127345.1127346). The 2006 journal publication of the construction used by the second relay example.
+
+<!-- END GENERATED FURTHER READING -->
+
+The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.

@@ -3,16 +3,18 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Browser demo of proxy re-encryption: a semi-trusted proxy transforms Alice's ciphertext into Bob's without learning the plaintext — BBS98 and AFGH over real BLS12-381 pairings, with different consequences if the proxy and delegatee collude.",
+  "description": "Browser demo of proxy re-encryption: a semi-trusted proxy transforms Alice's ciphertext into Bob's without learning the plaintext \u2014 BBS98 and AFGH over real BLS12-381 pairings, with different consequences if the proxy and delegatee collude.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run reading:check && tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:a11y": "playwright test --project=a11y",
     "test:e2e": "playwright test --project=claims",
-    "test:all": "playwright test"
+    "test:all": "playwright test",
+    "reading:write": "node scripts/reading-sync.mjs write",
+    "reading:check": "node scripts/reading-sync.mjs check"
   },
   "dependencies": {
     "@noble/curves": "^2.4.0",
