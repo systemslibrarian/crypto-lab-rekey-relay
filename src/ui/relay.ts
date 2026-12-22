@@ -289,6 +289,14 @@ export function renderRelay(lab: Lab, host: HTMLElement): void {
           el('div', { class: `bytes relay-plaintext ${match ? 'bytes-same' : 'bytes-diff'}`, text: got ?? '(decryption failed)' }),
         ]),
       ]),
+      got === null ? null : details(
+        'Compare the UTF-8 bytes',
+        p('The comparison encodes Alice’s input and Bob’s decoded text as UTF-8. Hex shows spaces, line breaks and characters that may be invisible in the text above.'),
+        el('div', { class: 'grid-2' }, [
+          byteField('Alice’s input (UTF-8 hex)', bytesToHex(sent) || '(empty)'),
+          byteField('Bob’s decoded text (UTF-8 hex)', bytesToHex(received) || '(empty)'),
+        ])
+      ),
       match
         ? verdict(
             'pass',
