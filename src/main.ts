@@ -126,6 +126,7 @@ const schemeNote = el('p', { class: 'hint' });
 const keyResetStatus = el('p', { id: 'key-reset-status', class: 'hint', role: 'status' });
 
 const switcher = card('card-tight');
+switcher.id = 'scheme-switcher';
 switcher.appendChild(
   el('div', { class: 'row' }, [
     el('span', { id: 'scheme-label', class: 'kicker', text: 'Scheme' }),
@@ -148,6 +149,11 @@ switcher.appendChild(
   ])
 );
 switcher.appendChild(schemeNote);
+switcher.appendChild(el('p', {
+  id: 'scheme-scope',
+  class: 'hint',
+  text: 'This choice applies to the relay exhibits. Vectors checks both schemes, and Challenge has its own exercise selector.',
+}));
 switcher.appendChild(el('p', {
   id: 'key-reset-scope',
   class: 'hint',
@@ -341,8 +347,8 @@ function setScheme(scheme: Scheme): void {
 function updateSchemeNote(): void {
   schemeNote.textContent =
     lab.scheme === 'bbs98'
-      ? 'BBS98 — Blaze, Bleumer and Strauss, EUROCRYPT 1998. The first proxy re-encryption scheme: ElGamal-based, bidirectional, multi-hop, transitive, and broken by collusion. Every tab runs this scheme until you switch.'
-      : 'AFGH — Ateniese, Fu, Green and Hohenberger, NDSS 2005, section 3.1 "A Third Attempt". Pairing-based, unidirectional, non-interactive, single-hop, and collusion-safe for the master secret only. Every tab now runs this scheme instead.';
+      ? 'BBS98 — Blaze, Bleumer and Strauss, EUROCRYPT 1998. The first proxy re-encryption scheme: ElGamal-based, bidirectional, multi-hop, transitive, and broken by collusion.'
+      : 'AFGH — Ateniese, Fu, Green and Hohenberger, NDSS 2005, section 3.1 "A Third Attempt". Pairing-based, unidirectional, non-interactive, single-hop, and collusion-safe for the master secret only.';
 }
 
 updateSchemeNote();

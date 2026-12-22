@@ -62,7 +62,7 @@ AFGH is written for a *symmetric* pairing `e: G × G → GT`. BLS12-381 is Type-
 
 7. **Challenge** — the collusion written by you, in Python, inside the page, and measured over fresh games. See *Challenge: pool the proxy’s key with Bob’s key* below.
 
-In the exhibit tabs, use Left or Right Arrow to move focus and Enter or Space to open the focused exhibit. Tab moves from the tab list into the open panel.
+In the exhibit tabs, use Left or Right Arrow to move focus and Enter or Space to open the focused exhibit. Tab moves from the tab list into the open panel. The scheme selector applies to the relay exhibits. Vectors checks both schemes, and Challenge has its own exercise selector.
 
 The Relay result compares the before-and-after bytes of the unchanged ciphertext component, AES-GCM nonce, ciphertext and tag. The recipient recovers the secret group element M with its private key and supplies the encoding of M to HKDF. An ordinary round trip tests correctness for the displayed inputs. The plaintext readback preserves line breaks and spaces so you can compare it with what Alice entered. After Bob reads the message, open **Compare the UTF-8 bytes** to inspect the exact byte sequences the result compared.
 
