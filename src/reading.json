@@ -14,5 +14,21 @@
     "checkedUtc": "2026-12-21",
     "label": "Proxy re-encryption journal edition",
     "note": "The 2006 journal publication of the construction used by the second relay example."
+  },
+  {
+    "label": "HKDF key derivation",
+    "citation": "H. Krawczyk, P. Eronen. HMAC-based Extract-and-Expand Key Derivation Function (HKDF). RFC 5869, RFC Editor, 2010.",
+    "doi": "10.17487/RFC5869",
+    "catalogId": "CL18604",
+    "checkedUtc": "2026-12-22",
+    "note": "The specification for the HKDF-SHA-256 step in this lab’s hybrid text wrapper. The original proxy-re-encryption papers define the group-level delegation schemes; this KDF belongs to the exhibit’s separately described wrapper."
+  },
+  {
+    "label": "GCM authenticated encryption",
+    "citation": "Morris J. Dworkin. Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC. NIST SP 800-38D, 2007.",
+    "doi": "10.6028/NIST.SP.800-38D",
+    "catalogId": "CL11469",
+    "checkedUtc": "2026-12-22",
+    "note": "The authenticated-encryption specification for the AES-256-GCM text wrapper used with both relay constructions. Read its IV and authentication requirements separately from the group-level re-encryption equations."
   }
 ]

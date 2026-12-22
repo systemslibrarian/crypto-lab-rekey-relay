@@ -229,6 +229,8 @@ Ciphertext sizes follow the same shape. A BBS98 ciphertext is 96 bytes of group 
 
 - **Atomic proxy cryptography.** Matt Blaze, Gerrit Bleumer, Martin Strauss. Divertible protocols and atomic proxy cryptography. Lecture Notes in Computer Science, 1998, pp. 127-144. [doi:10.1007/BFb0054122](https://doi.org/10.1007/BFb0054122). Original construction reference for the first delegation example.
 - **Proxy re-encryption journal edition.** Giuseppe Ateniese, Kevin Fu, Matthew Green, Susan Hohenberger. Improved proxy re-encryption schemes with applications to secure distributed storage. ACM Transactions on Information and System Security, 2006, pp. 1-30. [doi:10.1145/1127345.1127346](https://doi.org/10.1145/1127345.1127346). The 2006 journal publication of the construction used by the second relay example.
+- **HKDF key derivation.** H. Krawczyk, P. Eronen. HMAC-based Extract-and-Expand Key Derivation Function (HKDF). RFC 5869, RFC Editor, 2010. [doi:10.17487/RFC5869](https://doi.org/10.17487/RFC5869). The specification for the HKDF-SHA-256 step in this lab’s hybrid text wrapper. The original proxy-re-encryption papers define the group-level delegation schemes; this KDF belongs to the exhibit’s separately described wrapper.
+- **GCM authenticated encryption.** Morris J. Dworkin. Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC. NIST SP 800-38D, 2007. [doi:10.6028/NIST.SP.800-38D](https://doi.org/10.6028/NIST.SP.800-38D). The authenticated-encryption specification for the AES-256-GCM text wrapper used with both relay constructions. Read its IV and authentication requirements separately from the group-level re-encryption equations.
 
 <!-- END GENERATED FURTHER READING -->
 
