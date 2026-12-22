@@ -285,7 +285,11 @@ export async function boot(page: Page, theme: 'dark'): Promise<void> {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   // Seed the theme this lab does NOT have, so the anti-flash script's
   // unconditional overwrite is measured rather than assumed.
-  await page.addInitScript(() => localStorage.setItem('theme', 'light'));
+  await page.addInitScript(() => {
+    // The Challenge runs Python in a sandboxed frame, where localStorage throws.
+    if (window.top !== window) return;
+    localStorage.setItem('theme', 'light');
+  });
   /* Not page.goto: a suite that navigates and starts asserting cannot
    * tell this lab's server from anyone else's. See e2e/identity.ts. */
   await assertThisLab(page, '.');
@@ -304,7 +308,8 @@ export async function boot(page: Page, theme: 'dark'): Promise<void> {
   // ── The page really rendered ────────────────────────────────────────────
   await expect(page.locator('main')).toHaveCount(1);
   await expect(page.locator('h1')).toHaveCount(1);
-  await expect(page.locator('.tab-btn')).toHaveCount(6);
+  // Six exhibits and the student Challenge, which is the last tab.
+  await expect(page.locator('.tab-btn')).toHaveCount(7);
 
   // The shared skip link points at an id that exists. axe's skip-link rule is
   // best-practice, not WCAG-tagged, so `withTags` never runs it — a skip link
@@ -1037,6 +1042,22 @@ export async function driveAllStates(page: Page, label: string): Promise<void> {
 
   await page.getByRole('tab', { name: /Vectors/ }).focus();
   await scanAt('a tab focused');
+
+  // ── The Challenge tab: every folded part open, a finished batch, a stopped one ──
+  // Its <details> belong to the shared panel and are opened here through their
+  // summaries; the exhibit count below covers the six exhibit tabs.
+  await openTab(page, /^Challenge$/, '#panel-challenge');
+  await scanAt('Challenge: the panel as it arrives');
+  for (const summary of await page.locator('#challenge summary:visible').all()) await summary.click();
+  await page.locator('#student-load-worked').click();
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 120_000 });
+  await expect(page.locator('#student-wins')).toHaveText('10');
+  await scanAt('Challenge: every part open, the worked BBS98 program measured');
+  await page.locator('#student-code').fill('def recover(oracle) -> bytes:\n    raise RuntimeError("stopped on purpose")\n');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 120_000 });
+  await scanAt('Challenge: a run stopped by an error');
 
   await expectAllDisclosuresDriven(page, opened.size);
 }

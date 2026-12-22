@@ -28,8 +28,9 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], colorScheme: 'dark' },
     },
     {
+      // challenge.spec.ts is the student Challenge panel; `npm run test:e2e` runs it with the claims.
       name: 'claims',
-      testMatch: /claims\.spec\.ts/,
+      testMatch: /(claims|challenge)\.spec\.ts/,
       use: { ...devices['Desktop Chrome'], colorScheme: 'dark' },
     },
   ],

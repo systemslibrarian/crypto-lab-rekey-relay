@@ -8,6 +8,7 @@ import { renderProxyView } from './ui/proxyview';
 import { renderRelay } from './ui/relay';
 import { renderUndelegate } from './ui/undelegate';
 import { renderVectors } from './ui/vectors';
+import { mountRekeyRelayChallenge } from './student-challenge';
 import type { Scheme } from './crypto/types';
 
 /**
@@ -41,7 +42,13 @@ const TABS: TabDef[] = [
   { id: 'graph', label: '4 · Delegation Graph', render: (h) => renderGraph(lab, h) },
   { id: 'undelegate', label: '5 · Un-delegate', render: (h) => renderUndelegate(lab, h) },
   { id: 'vectors', label: '6 · Vectors', render: () => undefined },
+  // The student Challenge is the last tab. It is mounted once and never drawn again, so a
+  // program a student is writing survives a scheme switch and new keys.
+  { id: 'challenge', label: 'Challenge', render: () => undefined },
 ];
+
+/** Links that open the Challenge tab. The last two are older names from the catalog. */
+const CHALLENGE_HASHES = ['#challenge', '#student-adversary', '#attack-challenge'];
 
 // ── Hero ───────────────────────────────────────────────────────────────────
 
@@ -66,6 +73,16 @@ const hero = el('div', { class: 'cl-hero' }, [
   ]),
 ]);
 app.appendChild(hero);
+
+const challengeLink = el('a', {
+  href: '#challenge',
+  text: '🎯 Challenge — write your own attack in Python and measure it →',
+});
+challengeLink.addEventListener('click', () => {
+  // The hash may already be #challenge, in which case no hashchange follows.
+  openChallenge();
+});
+app.appendChild(el('aside', { class: 'challenge-callout', 'aria-label': 'Student challenge' }, [challengeLink]));
 
 // ── Plain-language on-ramp ─────────────────────────────────────────────────
 
@@ -151,6 +168,7 @@ for (const [index, tab] of TABS.entries()) {
   const b = button(
     tab.label,
     () => {
+      setChallengeHash(tab.id === 'challenge');
       activate(tab.id);
     },
     {
@@ -186,6 +204,7 @@ for (const [index, tab] of TABS.entries()) {
     tabindex: '0',
     hidden: true,
   });
+  if (tab.id === 'challenge') host.appendChild(el('div', { id: 'challenge' }));
   panelHosts.set(tab.id, host);
   panels.appendChild(host);
 }
@@ -269,14 +288,46 @@ function renderIfNeeded(id: string): void {
   const host = panelHosts.get(id)!;
   const tab = TABS.find((t) => t.id === id)!;
   if (id === 'vectors') renderVectors(host);
+  else if (id === 'challenge') mountRekeyRelayChallenge(host.querySelector<HTMLElement>('#challenge')!);
   else tab.render(host);
   rendered.add(id);
 }
 
 function renderActive(): void {
-  for (const id of rendered) replace(panelHosts.get(id)!);
-  rendered.clear();
+  for (const id of rendered) {
+    // The Challenge panel holds the student's program and has no scheme of its own.
+    if (id === 'challenge') continue;
+    replace(panelHosts.get(id)!);
+    rendered.delete(id);
+  }
   renderIfNeeded(activeId);
+}
+
+/** Opening the Challenge tab by hand sets #challenge; another tab removes it from the address. */
+function setChallengeHash(challenge: boolean): void {
+  const url = `${location.pathname}${location.search}`;
+  if (challenge) {
+    if (location.hash !== '#challenge') history.replaceState(null, '', `${url}#challenge`);
+  } else if (CHALLENGE_HASHES.includes(location.hash) || location.hash.startsWith('#share=')) {
+    history.replaceState(null, '', url);
+  }
+}
+
+/** Does the address ask for the Challenge? Older link names are rewritten to #challenge. */
+function challengeFromHash(): boolean {
+  if (CHALLENGE_HASHES.slice(1).includes(location.hash)) {
+    history.replaceState(null, '', `${location.pathname}${location.search}#challenge`);
+    return true;
+  }
+  return location.hash === '#challenge' || location.hash.startsWith('#share=');
+}
+
+function openChallenge(): void {
+  activate('challenge');
+  setTabStop('challenge');
+  // A #share= link scrolls the panel itself once it has loaded the shared program.
+  if (location.hash.startsWith('#share=')) return;
+  requestAnimationFrame(() => document.getElementById('challenge')?.scrollIntoView({ block: 'start' }));
 }
 
 function setScheme(scheme: Scheme): void {
@@ -295,4 +346,8 @@ function updateSchemeNote(): void {
 }
 
 updateSchemeNote();
-activate(TABS[0]!.id);
+if (challengeFromHash()) openChallenge();
+else activate(TABS[0]!.id);
+window.addEventListener('hashchange', () => {
+  if (challengeFromHash()) openChallenge();
+});

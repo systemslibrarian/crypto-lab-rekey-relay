@@ -10,6 +10,8 @@ A browser demo of **proxy re-encryption**. In the ordinary relay exercise, the r
 
 Two proxy re-encryption constructions adapted to run on the same curve. Both use the exhibit’s HKDF-SHA-256 and AES-256-GCM wrapper to handle student-entered text.
 
+The last tab is a **Challenge**: you write the proxy-and-Bob collusion yourself in Python and measure it. Under BBS98 your program recovers Alice’s private key; under AFGH the same pooling gives only the weak key, which opens her level-2 copy and not her level-1 mail.
+
 **BBS98** — Matt Blaze, Gerrit Bleumer and Martin Strauss, *"Divertible Protocols and Atomic Proxy Cryptography"*, EUROCRYPT 1998. The first proxy re-encryption scheme. It is ElGamal with the roles of the two ciphertext components swapped, so that the recipient's key sits alone in one of them and the message-blinding factor in the other:
 
 ```
@@ -58,11 +60,30 @@ AFGH is written for a *symmetric* pairing `e: G × G → GT`. BLS12-381 is Type-
 
 6. **Vectors** — three tables, kept separate on purpose. Eight published specification vectors recomputed in your browser through the same @noble/curves arithmetic and direct WebCrypto primitives the demo uses, not through the relay wrapper; two self-checks (pairing bilinearity and the exact order of the pairing generator Z, which requires both Z ≠ 1 and Z^r = 1 for prime r); and nine scheme transcription checks that run through `bbs98.ts` and `afgh.ts` rather than re-deriving the equations beside them. Green because a comparison came out equal just now, not because a badge was pasted in. The unit suite adds five more published vectors that need no interactive surface.
 
+7. **Challenge** — the collusion written by you, in Python, inside the page, and measured over fresh games. See *Challenge: pool the proxy’s key with Bob’s key* below.
+
 In the exhibit tabs, use Left or Right Arrow to move focus and Enter or Space to open the focused exhibit. Tab moves from the tab list into the open panel.
 
 The Relay result compares the before-and-after bytes of the unchanged ciphertext component, AES-GCM nonce, ciphertext and tag. The recipient recovers the secret group element M with its private key and supplies the encoding of M to HKDF. An ordinary round trip tests correctness for the displayed inputs. The plaintext readback preserves line breaks and spaces so you can compare it with what Alice entered. After Bob reads the message, open **Compare the UTF-8 bytes** to inspect the exact byte sequences the result compared.
 
 A **persistent proxy panel** sits below the tabs and never unmounts. It logs encoded fields from the local relay, including its outputs. The byte count sums the recorded fields, counting repeated bytes separately. New keys clear the journal and stored delegations. Its byte search follows the current Relay input and checks each recorded field, including bytes beyond the journal's abbreviated display. An empty message skips the search, and a new journal shows a pending search until the proxy has recorded bytes. Editing the message preserves the journal. The Relay status distinguishes a draft before encryption, a pending encryption whose result will be discarded, and a previously displayed ciphertext that has been retired. Unrelated binary fields can match by chance, especially for short messages. A zero count for the current input and journal cannot establish secrecy.
+
+---
+
+## Challenge: pool the proxy’s key with Bob’s key
+
+The Challenge tab (also opened by the link under the title, or by `#challenge` in the address) runs your Python program against fresh games. Your program plays the proxy and Bob working together. Every game makes new keys for Alice and Bob with the lab’s own `keygen`, and after your program returns it encrypts new mail to Alice with the lab’s own encrypt functions. Answers are judged with the lab’s real decrypt functions. The entry point is `def recover(oracle) -> bytes:`.
+
+| Exercise | `oracle.info()` gives | Your program returns | You win when |
+| --- | --- | --- | --- |
+| `bbs98-collusion` | `rekey`: rk = b · a⁻¹ mod r, `bob_key`: b, `order`: r (32 bytes each, most significant byte first) | Alice’s private key a, 32 bytes | the value is from 1 to r − 1 and, used with `bbs98.decrypt`, it opens the mail Alice received after your program returned |
+| `afgh-collusion` | `rekey`: rk = g2^(a1 · b2), a 96-byte compressed G2 point, `bob_key`: b2, `order`: r | 32 bytes (a scalar, tried as a1) or 96 bytes (a G2 point, tried as the weak key) | your key opens Alice’s **level-1** private mail (`afgh.attemptLevel1WithScalar`); each result also says whether it opened her level-2 copy (`afgh.decryptWithWeakKey` or `afgh.decrypt`) |
+
+In the AFGH game the oracle has a second free method, `oracle.scale_g2(point, scalar)`, which multiplies a G2 point by a scalar from 1 to r − 1 with the lab’s own arithmetic, because Python has no curve arithmetic. `info()` and `scale_g2()` together may be called at most 16 times per game. A wrong type, a wrong length, a wrong call or call number 17 ends the run as an error, never as a win.
+
+Predicted results, from the algebra rather than from runs: the BBS98 worked program (`a = b · rk⁻¹ mod r`) wins 100% of games; the BBS98 starter (it returns 0) and the control that multiplies instead of dividing (b · rk = b² ÷ a) win 0%. The AFGH exercise measures the improved scheme: the worked program strips Bob’s part (rk scaled by b2⁻¹ = g2^a1) and wins **0%**, and every game says “Only the level-2 copy opened”; its control (rk scaled by b2) says “Neither copy opened”. Opening the level-1 mail needs the number a1, and getting a1 from g2^a1 is a discrete logarithm.
+
+**Python kit.** The page offers `rekey-relay-python-kit.zip`, built from `python/`: the same two games in plain Python (`oracle.py`, with BLS12-381 G1 and G2 point arithmetic in `labkit/bls12_381.py`, checked against the published zkcrypto/bls12_381 compressed vectors), the starters, the worked solutions, `run_game.py` and the kit’s own tests. BBS98 in the kit is real group-level ElGamal in G1. The kit has no pairing, so for AFGH it decides with the equivalent group facts that `oracle.py` states at its top. `python/fixtures/rekey-collusion.json` holds values computed with py_ecc 8.0.0 (`scripts/rekey-collusion-fixture.py`), which the TypeScript test and the kit test both reproduce.
 
 ---
 
@@ -150,7 +171,7 @@ npm run dev        # http://localhost:5173/crypto-lab-rekey-relay/
 ```
 
 ```bash
-npm test           # unit and correctness suite
+npm test           # the Python kit's tests, then the unit and correctness suite
 npm run build      # tsc --noEmit && vite build
 npm run test:a11y  # the axe WCAG 2.1 A/AA gate, against the production build
 npm run test:e2e   # the claims suite
@@ -172,9 +193,9 @@ The Playwright suites build the site and serve it on port 4699 before running, s
 
 ## Build & Verify
 
-**164 tests, all passing**, and none of them skipped.
+**229 tests, all passing**, and none of them skipped: 156 unit tests, 12 Python kit tests, 47 claims tests and 14 Challenge browser tests. The accessibility gate runs on top of them.
 
-**138 unit tests** (`npm test`, Vitest):
+**156 unit tests** (`npm test`, Vitest):
 
 | file | what it holds |
 |---|---|
@@ -184,12 +205,18 @@ The Playwright suites build the site and serve it on port 4699 before running, s
 | `test/afgh.test.ts` | 27 tests. Both encryption levels, both decryption levels, native level-1 decryption under either component, the re-encryption landing exactly on `Z^(a1·b2·k)`, unidirectionality, the weak key and what it does and does not open, original access, and all four failure codes. |
 | `test/hardening.test.ts` | 23 tests for the properties the page claims out loud: `a1 ≠ a2` (with the total break shown when they are equal), GT subgroup membership, `rk` verifiability in BBS98 and its absence in AFGH, self-delegation, rogue-key registration, the public linkability of a re-encryption, and six degenerate-component cases — including one driven through the Proxy itself rather than the scheme, because the journal is written before validation and had to be made able to serialize the malformed inputs it exists to record. |
 | `test/proxy.test.ts` | 12 tests. The plaintext-exposure search over everything the proxy handled, with a positive control so the search cannot be vacuous; the delegation graph; revocation and what it fails to revoke. |
-| `test/kem.test.ts` | 8 tests. Domain separation, AAD binding, nonce freshness, tag length, and authenticated-failure behaviour. |
-| `test/group.test.ts` | Rejection sampling, modular inversion, serialization round trips, pairing bilinearity, non-degeneracy and the distinction between subgroup membership and exact order. |
+| `test/kem.test.ts` | 9 tests. Domain separation, AAD binding, nonce freshness, tag length, and authenticated-failure behaviour. |
+| `test/group.test.ts` | 18 tests. Rejection sampling, modular inversion, serialization round trips, pairing bilinearity, non-degeneracy and the distinction between subgroup membership and exact order. |
+| `test/rekey-collusion.test.ts` | 10 tests for the Challenge game: what `info()` discloses, the py_ecc fixture and the published generator encodings, the BBS98 division winning fresh games and the product losing, the AFGH weak key opening only the level-2 copy, new keys and new mail per game, each win condition on its own, every explanation, every refusal and limit, and the record. |
+| `test/revocation-evidence.test.ts`, `test/noble-audit.test.ts`, `test/lab-refresh.test.ts` | 3, 2 and 1 tests: the revocation verdict reports relay refusal and retained readback separately, the pinned @noble version is stated against its latest audit, and an interrupted key refresh leaves the previous keys intact. |
 
-**26 claims tests** (`npm run test:e2e`, Playwright) — does the page tell the truth? Each one compares two values the page printed, or re-derives its claim by a different route than the source takes. The BBS98 collusion is re-derived with a **hand-rolled extended-Euclid inverse** rather than the library the page uses; the AFGH weak key is checked two ways from the page's own printed `rk` and `b2` — once by scaling the point, and once through the pairing identity `e(g1, rk) = e(g1, weak)^b2`, which shares no expression with the source at all, with a negative control so it cannot pass trivially; the plaintext-exposure claim is re-derived by hex-searching everything the page rendered, with a positive control. Every failure code is driven, checked for naming its actual cause, cross-checked against the exported `FAILURE_CODES` enumeration and against the proxy's own journal entry for the same event; one test asserts the set of codes reachable from the page is exactly the set the source declares, so a code cannot be declared and unreachable or shown and undeclared. Retirement and no-op guards are covered both ways.
+**12 Python kit tests** (`npm run test:python`, also the first half of `npm test`): the published curve vectors and the py_ecc fixture, what `info()` discloses, `scale_g2`, each win condition, the titles, every refusal and limit, the solutions, starters and controls, and `run_game.py` as a command.
 
-**The accessibility gate** (`npm run test:a11y`) scans the production build across every driven state — both schemes end to end, all six exhibits, all five failure codes, the retirement and reset states, a full key regeneration, three hover states and three focus rings — at desktop width and again at 380px. Every `<details>` on the page is opened through its own summary, and the drive counts them against the number the page ships, so adding a disclosure without adding a scan fails the gate. Zero axe violations, zero unexplained `incomplete` results, plus four oracles axe does not have: arithmetic composite-aware contrast, non-text contrast (WCAG 1.4.11), reflow (1.4.10), and keyboard reachability of every scroll region. `e2e/nontext-baseline.ts` is **empty**, which is the terminal state of the ratchet: six real defects were fixed rather than listed.
+**14 Challenge browser tests** (`e2e/challenge.spec.ts`, run by `npm run test:e2e` together with the claims): the panel’s layout and place as the last tab, the old link names, the BBS98 solution, starter and control measured in the page, the AFGH exercise losing with the right result, misuse, timeouts, a Python load failure, shared links, a program surviving a scheme switch, and axe at three widths. `npm run test:challenge-mutations` applies 43 deliberate mistakes to the game file and requires the named unit test to fail for each.
+
+**47 claims tests** (`npm run test:e2e`, Playwright) — does the page tell the truth? Each one compares two values the page printed, or re-derives its claim by a different route than the source takes. The BBS98 collusion is re-derived with a **hand-rolled extended-Euclid inverse** rather than the library the page uses; the AFGH weak key is checked two ways from the page's own printed `rk` and `b2` — once by scaling the point, and once through the pairing identity `e(g1, rk) = e(g1, weak)^b2`, which shares no expression with the source at all, with a negative control so it cannot pass trivially; the plaintext-exposure claim is re-derived by hex-searching everything the page rendered, with a positive control. Every failure code is driven, checked for naming its actual cause, cross-checked against the exported `FAILURE_CODES` enumeration and against the proxy's own journal entry for the same event; one test asserts the set of codes reachable from the page is exactly the set the source declares, so a code cannot be declared and unreachable or shown and undeclared. Retirement and no-op guards are covered both ways.
+
+**The accessibility gate** (`npm run test:a11y`) scans the production build across every driven state — both schemes end to end, all six exhibits, the Challenge tab with a finished and a stopped run, all five failure codes, the retirement and reset states, a full key regeneration, three hover states and three focus rings — at desktop width and again at 380px. Every `<details>` on the page is opened through its own summary, and the drive counts them against the number the page ships, so adding a disclosure without adding a scan fails the gate. Zero axe violations, zero unexplained `incomplete` results, plus four oracles axe does not have: arithmetic composite-aware contrast, non-text contrast (WCAG 1.4.11), reflow (1.4.10), and keyboard reachability of every scroll region. `e2e/nontext-baseline.ts` is **empty**, which is the terminal state of the ratchet: six real defects were fixed rather than listed.
 
 **Mutation-checked, including one mutation that the suite did NOT catch.** A green suite is not evidence until you have watched it fail. Eight mutations were applied to the *source*, each confirmed to still build and to change the bundle hash: BBS98's rekey orientation inverted (caught by the pinned vector), AFGH's level-2 exponent flipped to `1/a1` (caught by the transcription test), the collusion multiplying instead of dividing (caught by the claims suite's independent re-derivation), the page printing an `rk` it did not use (caught by extended Euclid specifically), the byte-comparison label hard-coded (caught by the claims suite), `--text-dim` degraded (caught by axe and the arithmetic walk), and `--border-strong` degraded (caught by the non-text oracle, in a strict run — the failure mode that had thirteen repos in this fleet certifying themselves clean on an oracle that never executed).
 

@@ -1,7 +1,15 @@
 import { defineConfig } from 'vitest/config';
+import pyodideAssets from 'crypto-lab-hidden-bit/vite-pyodide';
+import pythonKit from 'crypto-lab-hidden-bit/vite-python-kit';
 
 export default defineConfig({
+  worker: { format: 'es' as const },
+  plugins: [
+    pyodideAssets(),
+    pythonKit({ directory: 'python', fileName: 'rekey-relay-python-kit.zip', prefix: 'rekey-relay-python-kit' }),
+  ],
   base: '/crypto-lab-rekey-relay/',
+  build: { target: 'es2022' },
   // Scope vitest to the unit suite. `e2e/*.spec.ts` belongs to Playwright and
   // would otherwise be swept up by vitest's default include glob.
   test: {

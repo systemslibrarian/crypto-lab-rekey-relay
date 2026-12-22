@@ -1,0 +1,268 @@
+{
+  "recordedAt": "2026-12-22T20:41:21.625Z",
+  "testFile": "test/rekey-collusion.test.ts",
+  "sourceSha256": "716f0199124e0ee374c09aa14b459d52e3138cf06aeda421df2369e0b3c2cc5d",
+  "baselineArtifactSha256": "9966dfefb63c7a55626ff57ea416dd6113ca4af45f95ffe3ac404db7eb197f67",
+  "restoredArtifactSha256": "9966dfefb63c7a55626ff57ea416dd6113ca4af45f95ffe3ac404db7eb197f67",
+  "mutations": [
+    {
+      "name": "a key outside 1 to r − 1 counts as in range",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "4fdd566c7981ba01ef465e98ab4de88b682618c4bb5f5fac2744af260d0ec349",
+      "failedTest": "needs a BBS98 key in range that opens the mail, each on its own"
+    },
+    {
+      "name": "any key opens the mail",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "7b40a92acb5b883d82a2225c4388516da9731d3bb2cb3b3c6f169351e87dd524",
+      "failedTest": "needs a BBS98 key in range that opens the mail, each on its own"
+    },
+    {
+      "name": "opening the mail is dropped from the win",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "b8d0abae009cf30a788944511fbfa449b70d401f28c5e625f656a337c8c8c6bb",
+      "failedTest": "needs a BBS98 key in range that opens the mail, each on its own"
+    },
+    {
+      "name": "the range is dropped from the win",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "7c8df16e997e8e1df6b3fba0de962ec6b5c5e08a86c21a37ff277b2dd720d063",
+      "failedTest": "needs a BBS98 key in range that opens the mail, each on its own"
+    },
+    {
+      "name": "every key matches the public key",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "9470cf361e64e613d877b85e479e82b9a7f565aaf5ca9b023096579d7a74640d",
+      "failedTest": "records each condition with the result"
+    },
+    {
+      "name": "a scalar outside 1 to r − 1 counts as usable",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "86c43d22783d7a49ea29c3e02ddde18497602d97e65d2ca57829d6bb5d24b5fc",
+      "failedTest": "needs an AFGH key that is usable and opens the level-1 mail, each on its own"
+    },
+    {
+      "name": "every scalar opens the level-2 copy",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "e4617398ab565b823f23d8570301d0d0bffd9264234c75216e5fd8b763ba7bde",
+      "failedTest": "needs an AFGH key that is usable and opens the level-1 mail, each on its own"
+    },
+    {
+      "name": "every scalar opens the level-1 mail",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "cdf806107da33ec2efe670d6df98dce02d462759db1468f522de1e384980a79a",
+      "failedTest": "needs an AFGH key that is usable and opens the level-1 mail, each on its own"
+    },
+    {
+      "name": "the scalar range is dropped from the win",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "bd8566cee7038629e8234c889a8834255e031344604dfadfdeeb080dcdb9ae2c",
+      "failedTest": "needs an AFGH key that is usable and opens the level-1 mail, each on its own"
+    },
+    {
+      "name": "a 32-byte answer is read as a point",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "74048806461c45aad6e9fadf038a71549c77357978b5bf3bd85c1e2bc10248f7",
+      "failedTest": "needs an AFGH key that is usable and opens the level-1 mail, each on its own"
+    },
+    {
+      "name": "the identity counts as a usable point",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "5d11c8104379322b074f493e3c514ce4fc039bba902967493e81ad3dec2668b8",
+      "failedTest": "needs an AFGH key that is usable and opens the level-1 mail, each on its own"
+    },
+    {
+      "name": "any point opens the level-2 copy",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "667ba2e168237d54b56daa2205171417bf0429b40098745d1fdf541ee1ad26e7",
+      "failedTest": "needs an AFGH key that is usable and opens the level-1 mail, each on its own"
+    },
+    {
+      "name": "a usable point wins without opening the level-1 mail",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "28fc247ea55763738394ddf1957259ab31053effac1af582bc3bd5df457cfdcb",
+      "failedTest": "needs an AFGH key that is usable and opens the level-1 mail, each on its own"
+    },
+    {
+      "name": "the level-1 mail is addressed to Alice’s second secret a2",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "3fc01d88fd450a2f3d59e1cf47e95ef4d3082ab24912d5397ede6945159d5a99",
+      "failedTest": "needs an AFGH key that is usable and opens the level-1 mail, each on its own"
+    },
+    {
+      "name": "info() hands out Alice’s key as Bob’s",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "c3d5c74a4aa58682c741ea397213a900f71a24184fc5abc17bd81fca1e9b57bd",
+      "failedTest": "pins the call limit, the answer sizes and what info() discloses in each exercise"
+    },
+    {
+      "name": "the BBS98 rekey points the wrong way",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "37d81bd92a1d39b649031b24c65c3609a65c3664808d62ed76d3e7bfc2859cf1",
+      "failedTest": "pins the call limit, the answer sizes and what info() discloses in each exercise"
+    },
+    {
+      "name": "info() hands out Bob’s a1 instead of b2",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "8e821a51a41553564ab3d954e0752f1442a8bd54a9448293f82b868472732635",
+      "failedTest": "pins the call limit, the answer sizes and what info() discloses in each exercise"
+    },
+    {
+      "name": "the AFGH rekey points the wrong way",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "f518548c59f9527bc6bd4ca020320a71dfc77cc672df274c567b43d8bf49ce36",
+      "failedTest": "pins the call limit, the answer sizes and what info() discloses in each exercise"
+    },
+    {
+      "name": "the order r is written wrongly",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "edfb56a9b1956ede742d7fcf50ae7439e84d99ffcf621c7c942b77cd0956e88f",
+      "failedTest": "pins the call limit, the answer sizes and what info() discloses in each exercise"
+    },
+    {
+      "name": "more free calls than the page says",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "1429572877dd9543225cded48d016b0bc9b644b65b28b35a621a87b151fc57bc",
+      "failedTest": "pins the call limit, the answer sizes and what info() discloses in each exercise"
+    },
+    {
+      "name": "every BBS98 game has the same Alice",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "f21c855c2c4b5ddd83faab0e67c5e3eba341abd1416c4c4e06f3a2077eb9b0d3",
+      "failedTest": "draws new keys and new mail for every game"
+    },
+    {
+      "name": "every AFGH game has the same Alice",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "ff494f44331f80ed33aec9a5a22c5b52fd64db5d3e8fdf446eb3b9a3150d1891",
+      "failedTest": "draws new keys and new mail for every game"
+    },
+    {
+      "name": "the mail text is the same in every game",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "29f06fd709864010c20fec4a7c244989db75bd58ac2206e3cc61bbafcb96d0ff",
+      "failedTest": "draws new keys and new mail for every game"
+    },
+    {
+      "name": "the BBS98 game offers scale_g2 too",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "2941773cf1733d570a4518c86d2655e54d10bb56796d8f99166545c73c59c10c",
+      "failedTest": "stops the game on a wrong answer type, a wrong call or too many calls"
+    },
+    {
+      "name": "scale_g2 returns the point unchanged",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "6259fcaa89dd9464047fdd48b997b834c50330b07c79d04a455a24b899189543",
+      "failedTest": "reproduces the py_ecc values and the published generator encodings"
+    },
+    {
+      "name": "scale_g2 takes any number of values",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "a4ef72c6d9821ca4317249f1140ce3e654b21fdf2574f7d3577517297c785402",
+      "failedTest": "stops the game on a wrong answer type, a wrong call or too many calls"
+    },
+    {
+      "name": "scale_g2 takes a point of any length",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "3c7ee3a89af75965435a9f98426be47513b7d281512819d24f4d18d41462b0ad",
+      "failedTest": "stops the game on a wrong answer type, a wrong call or too many calls"
+    },
+    {
+      "name": "scale_g2 takes a scalar of any length",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "06a59c31826c71d2b543cc23f80633c5c9c63f775a64817a2072e1c32fba877b",
+      "failedTest": "stops the game on a wrong answer type, a wrong call or too many calls"
+    },
+    {
+      "name": "scale_g2 takes the identity",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "12abf034b5fcc8be61a78203f1fa812d2bc8508970d362a4d425415cd6f87da0",
+      "failedTest": "stops the game on a wrong answer type, a wrong call or too many calls"
+    },
+    {
+      "name": "scale_g2 takes any scalar",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "847a24e5cf4366b8416ce2c2937a4488132d19db7046fe92f654ac3deb9139ef",
+      "failedTest": "stops the game on a wrong answer type, a wrong call or too many calls"
+    },
+    {
+      "name": "the call limit is not enforced",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "98c5784638ac204d80e9855bb883a5377623cbb59a7f4b26c9f1b19ee1196497",
+      "failedTest": "stops the game on a wrong answer type, a wrong call or too many calls"
+    },
+    {
+      "name": "a 96-byte answer is accepted in the BBS98 game",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "bb0d12db96e056f92abdfcc90f996ac82cec832510aa3255695f93c44c9a83ff",
+      "failedTest": "stops the game on a wrong answer type, a wrong call or too many calls"
+    },
+    {
+      "name": "an answer that is not bytes is not named",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "fae13cb3c724c574049733bf1eddfee488a1078cc6feb01bc43743992188c258",
+      "failedTest": "stops the game on a wrong answer type, a wrong call or too many calls"
+    },
+    {
+      "name": "info() accepts an argument",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "85d0e2e5e1a76f7cefe27af109e302c2989a381c3521a07cf40917117cafc086",
+      "failedTest": "stops the game on a wrong answer type, a wrong call or too many calls"
+    },
+    {
+      "name": "info() accepts a list with items",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "979830b38236de85a900e6c55394fd8e4ca34e00f243be55b1d2f408f2504b12",
+      "failedTest": "stops the game on a wrong answer type, a wrong call or too many calls"
+    },
+    {
+      "name": "an out-of-range key is not named",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "56615eb8a93307c101f28b20103ed3898a531dda36d1de8da62d321d9b2b84e0",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the weak key is not named",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "3da182e9d08866c9ee1958beb9713fa10e77c1e51ab333e3bb65eaa5ffd2623c",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "a recovered key is not named",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "5fba72efa56e5be5651aa618368a0e69317bc3c77276666cbbf5f4f55086145c",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the hint for the product b × rk is missing",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "2eebb25f383ca3912448ebd007a6025e48d21e0593ca01d54103b739861f5c14",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the two AFGH refusals swap their titles",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "e9b499342fa873bee76c16298922e93629bb7332edd872c0d8b91aaea395a395",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the hint for Bob’s own key is missing",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "01d0812d20c20ee11016bf62d9e4e1077ee51e7c82635d00acdd5b94c77f5746",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the record says the mail opened",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "58cecce7b44a133a15d43bfbe60761d010aab81baa4f3fdcbd75c139ffa4d3a6",
+      "failedTest": "records each condition with the result"
+    },
+    {
+      "name": "the record mixes up the two AFGH ciphertexts",
+      "file": "src/challenge/rekey-collusion.ts",
+      "artifactSha256": "8108c965b69f5f91a97901336f7f3ffebecca3b39f4c7d0220ed5fce1797254b",
+      "failedTest": "records each condition with the result"
+    }
+  ],
+  "allKilled": true
+}

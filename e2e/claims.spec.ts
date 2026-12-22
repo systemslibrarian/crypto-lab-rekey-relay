@@ -75,6 +75,9 @@ for (const width of [390, 1280]) {
     await expect(relay).toBeFocused();
     await page.keyboard.press('ArrowLeft');
     await expect(tabs.last()).toBeFocused();
+    // The last tab is the student Challenge; two more steps left reach Un-delegate.
+    await expect(tabs.last()).toHaveText('Challenge');
+    await page.keyboard.press('ArrowLeft');
     await page.keyboard.press('ArrowLeft');
     await page.keyboard.press('Space');
     await expect(tabs.nth(4)).toHaveAttribute('aria-selected', 'true');
