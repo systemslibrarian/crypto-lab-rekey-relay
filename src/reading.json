@@ -17,11 +17,11 @@
   },
   {
     "label": "Collusion and non-transferability",
-    "citation": "Hui Guo, Zhenfeng Zhang, Jing Xu, Ningyu An. Non-transferable Proxy Re-encryption. The Computer Journal, vol. 62, no. 4, 2018, pp. 490-506.",
+    "citation": "Hui Guo, Zhenfeng Zhang, Jing Xu, Ningyu An. Non-transferable Proxy Re-encryption. The Computer Journal, vol. 62, no. 4, April 2019, pp. 490-506. Published online 29 October 2018.",
     "doi": "10.1093/comjnl/bxy096",
     "catalogId": "CL9796",
     "checkedUtc": "2026-12-23",
-    "note": "Asks for the property that the Collusion exhibit and the Challenge show these two schemes lack: a proxy colluding with Bob should not be able to pass Alice’s decryption right on unless Bob gives away his own secret key. AFGH posed this non-transferability in 2005, and the Collusion and Un-delegate tabs note that no scheme in their table has it; the paper gives the first construction, from indistinguishability obfuscation, and shows that a CPA-secure scheme with an error-freeness property cannot have it."
+    "note": "Defines non-transferability as requiring Bob to give up his own secret key to pass on Alice’s decryption right, even if he cooperates with the proxy. The two classroom constructions lack that property. AFGH’s 2005 comparison found it absent from every scheme in its table. Guo and colleagues later give a construction for a security model that exposes one matching pair of a delegatee secret key and a re-encryption key."
   },
   {
     "label": "Re-encryption keys that reveal the delegation graph",
