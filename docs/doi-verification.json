@@ -49,6 +49,78 @@
       "citation": "Giuseppe Ateniese, Kevin Fu, Matthew Green, Susan Hohenberger. Improved proxy re-encryption schemes with applications to secure distributed storage. ACM Transactions on Information and System Security, 2006, pp. 1-30."
     },
     {
+      "doi": "10.1093/comjnl/bxy096",
+      "title": "Non-transferable Proxy Re-encryption",
+      "authors": [
+        "Hui Guo",
+        "Zhenfeng Zhang",
+        "Jing Xu",
+        "Ningyu An"
+      ],
+      "year": 2018,
+      "publisher": "Oxford University Press",
+      "venue": "The Computer Journal",
+      "pages": "490-506",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1093/comjnl/bxy096",
+      "catalogId": "CL9796",
+      "editionNote": "Cites the journal edition (vol. 62, no. 4). The catalog row records the 2015 ePrint year (2015/1216) and three authors; the journal edition adds Ningyu An.",
+      "citation": "Hui Guo, Zhenfeng Zhang, Jing Xu, Ningyu An. Non-transferable Proxy Re-encryption. The Computer Journal, vol. 62, no. 4, 2018, pp. 490-506.",
+      "checkedUtc": "2026-12-23",
+      "catalogIdentityStatus": "DOI, title and first author matched against the Master Catalog and OpenAlex on 2026-12-23."
+    },
+    {
+      "doi": "10.1007/978-3-642-00862-7_19",
+      "title": "Key-Private Proxy Re-encryption",
+      "authors": [
+        "Giuseppe Ateniese",
+        "Karyn Benson",
+        "Susan Hohenberger"
+      ],
+      "year": 2009,
+      "publisher": "Springer Science+Business Media",
+      "venue": "Topics in Cryptology – CT-RSA 2009, Lecture Notes in Computer Science",
+      "pages": "279-294",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-642-00862-7_19",
+      "catalogId": "CL9857",
+      "editionNote": "Cites the CT-RSA 2009 edition. The catalog row records the 2008 ePrint year (2008/463). OpenAlex has no abstract on the DOI record; the abstract was read from OpenAlex work W3149726356, the same title and authors.",
+      "citation": "Giuseppe Ateniese, Karyn Benson, Susan Hohenberger. Key-Private Proxy Re-encryption. Topics in Cryptology – CT-RSA 2009, Lecture Notes in Computer Science, 2009, pp. 279-294.",
+      "checkedUtc": "2026-12-23",
+      "catalogIdentityStatus": "DOI, title and first author matched against the Master Catalog and OpenAlex on 2026-12-23."
+    },
+    {
+      "doi": "10.1145/1315245.1315269",
+      "title": "Chosen-ciphertext secure proxy re-encryption",
+      "authors": [
+        "Ran Canetti",
+        "Susan Hohenberger"
+      ],
+      "year": 2007,
+      "publisher": "Association for Computing Machinery",
+      "venue": "Proceedings of the 14th ACM Conference on Computer and Communications Security (CCS)",
+      "pages": "185-194",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/1315245.1315269",
+      "catalogId": "CL9839",
+      "citation": "Ran Canetti, Susan Hohenberger. Chosen-ciphertext secure proxy re-encryption. Proceedings of the 14th ACM Conference on Computer and Communications Security (CCS), 2007, pp. 185-194.",
+      "checkedUtc": "2026-12-23",
+      "catalogIdentityStatus": "DOI, title and first author matched against the Master Catalog and OpenAlex on 2026-12-23."
+    },
+    {
+      "doi": "10.1145/3197507.3197514",
+      "title": "A Note on Subgroup Security in Pairing-Based Cryptography",
+      "authors": [
+        "Tadanori Teruya"
+      ],
+      "year": 2018,
+      "publisher": "Association for Computing Machinery",
+      "venue": "Proceedings of the 5th ACM ASIA Public-Key Cryptography Workshop (APKC)",
+      "pages": "35-43",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/3197507.3197514",
+      "catalogId": "CL37173",
+      "citation": "Tadanori Teruya. A Note on Subgroup Security in Pairing-Based Cryptography. Proceedings of the 5th ACM ASIA Public-Key Cryptography Workshop (APKC), 2018, pp. 35-43.",
+      "checkedUtc": "2026-12-23",
+      "catalogIdentityStatus": "DOI, title and first author matched against the Master Catalog and OpenAlex on 2026-12-23."
+    },
+    {
       "doi": "10.17487/RFC5869",
       "crossrefDoi": "10.17487/rfc5869",
       "title": "HMAC-based Extract-and-Expand Key Derivation Function (HKDF)",
@@ -121,6 +193,30 @@
         "catalogReviewStatusAtCheck": "Reviewed",
         "identityStatus": "Exact DOI and title matched against the current Master Catalog on 2026-12-22.",
         "selectionReason": "The authenticated-encryption specification for the AES-256-GCM text wrapper used with both relay constructions. Read its IV and authentication requirements separately from the group-level re-encryption equations."
+      },
+      {
+        "doi": "10.1093/comjnl/bxy096",
+        "catalogId": "CL9796",
+        "identityStatus": "DOI, title and first author matched against the Master Catalog and OpenAlex on 2026-12-23.",
+        "selectionReason": "Treats the pooling of the Collusion exhibit and the Challenge as a security goal: a proxy colluding with Bob should not be able to pass Alice’s decryption right on unless Bob gives away his own secret key, a property AFGH posed in 2005. The paper gives the first construction, from indistinguishability obfuscation, and shows that a CPA-secure scheme with an error-freeness property cannot have it."
+      },
+      {
+        "doi": "10.1007/978-3-642-00862-7_19",
+        "catalogId": "CL9857",
+        "identityStatus": "DOI, title and first author matched against the Master Catalog and OpenAlex on 2026-12-23.",
+        "selectionReason": "Shows that in earlier proxy re-encryption schemes the proxy can tell from a re-encryption key which two participants it connects, and defines key-private re-encryption keys that hide them. Read it with the Delegation Graph exhibit, which hands the relay those endpoints directly."
+      },
+      {
+        "doi": "10.1145/1315245.1315269",
+        "catalogId": "CL9839",
+        "identityStatus": "DOI, title and first author matched against the Master Catalog and OpenAlex on 2026-12-23.",
+        "selectionReason": "Observes that earlier proxy re-encryption schemes achieved only semantic security while applications often need security against chosen-ciphertext attacks, and gives a definition and a scheme under the Decisional Bilinear Diffie-Hellman assumption. It is the guarantee this page says neither BBS98 nor AFGH claims, and that the MALFORMED_RK and RK_MISMATCH refusals do not supply."
+      },
+      {
+        "doi": "10.1145/3197507.3197514",
+        "catalogId": "CL37173",
+        "identityStatus": "DOI, title and first author matched against the Master Catalog and OpenAlex on 2026-12-23.",
+        "selectionReason": "Gives a concrete example of insecurity when the full subgroup membership check is replaced by a cheaper one, and recommends the full check. Because BLS12-381 is not subgroup-secure, this lab runs the full check, x^r = 1, on a received GT value before raising it to a secret exponent."
       }
     ]
   },

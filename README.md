@@ -180,17 +180,6 @@ npm run test:e2e   # the claims suite
 The Playwright suites build the site and serve it on port 4699 before running, so what they test is what ships. First run needs `npx playwright install chromium`.
 
 ---
-
-## Related Demos
-
-- **[IBE Gate](https://systemslibrarian.github.io/crypto-lab-ibe-gate/)** — Boneh-Franklin identity-based encryption on the same BLS12-381 pairing. The natural companion: IBE derives a decryption key from an identity, proxy re-encryption moves a ciphertext between two existing keys, and both live or die on the same bilinear map.
-- **[Pairing Gate](https://systemslibrarian.github.io/crypto-lab-pairing-gate/)** — the pairing itself, before any scheme is built on it. Start here if `e(g1, g2)` is new.
-- **[ElGamal Plain](https://systemslibrarian.github.io/crypto-lab-elgamal-plain/)** — the encryption scheme BBS98 rearranges. Worth seeing the textbook orientation before seeing why proxy re-encryption swaps it.
-- **[Threshold Decrypt](https://systemslibrarian.github.io/crypto-lab-threshold-decrypt/)** — the other answer to "who may decrypt this": split the key rather than transform the ciphertext.
-- **[Envelope KMS](https://systemslibrarian.github.io/crypto-lab-envelope-kms/)** — what most systems actually do instead, and the trust it costs.
-
----
-
 ## Build & Verify
 
 **229 tests, all passing**, and none of them skipped: 156 unit tests, 12 Python kit tests, 47 claims tests and 14 Challenge browser tests. The accessibility gate runs on top of them.
@@ -246,19 +235,39 @@ Ciphertext sizes follow the same shape. A BBS98 ciphertext is 96 bytes of group 
 
 ---
 
-*One of the browser demos in the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
-
-*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
-
 ## Further reading
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
 - **Atomic proxy cryptography.** Matt Blaze, Gerrit Bleumer, Martin Strauss. Divertible protocols and atomic proxy cryptography. Lecture Notes in Computer Science, 1998, pp. 127-144. [doi:10.1007/BFb0054122](https://doi.org/10.1007/BFb0054122). Original construction reference for the first delegation example.
 - **Proxy re-encryption journal edition.** Giuseppe Ateniese, Kevin Fu, Matthew Green, Susan Hohenberger. Improved proxy re-encryption schemes with applications to secure distributed storage. ACM Transactions on Information and System Security, 2006, pp. 1-30. [doi:10.1145/1127345.1127346](https://doi.org/10.1145/1127345.1127346). The 2006 journal publication of the construction used by the second relay example.
+- **Collusion and non-transferability.** Hui Guo, Zhenfeng Zhang, Jing Xu, Ningyu An. Non-transferable Proxy Re-encryption. The Computer Journal, vol. 62, no. 4, 2018, pp. 490-506. [doi:10.1093/comjnl/bxy096](https://doi.org/10.1093/comjnl/bxy096). Treats the pooling of the Collusion exhibit and the Challenge as a security goal: a proxy colluding with Bob should not be able to pass Alice’s decryption right on unless Bob gives away his own secret key, a property AFGH posed in 2005. The paper gives the first construction, from indistinguishability obfuscation, and shows that a CPA-secure scheme with an error-freeness property cannot have it.
+- **Re-encryption keys that reveal the delegation graph.** Giuseppe Ateniese, Karyn Benson, Susan Hohenberger. Key-Private Proxy Re-encryption. Topics in Cryptology – CT-RSA 2009, Lecture Notes in Computer Science, 2009, pp. 279-294. [doi:10.1007/978-3-642-00862-7_19](https://doi.org/10.1007/978-3-642-00862-7_19). Shows that in earlier proxy re-encryption schemes the proxy can tell from a re-encryption key which two participants it connects, and defines key-private re-encryption keys that hide them. Read it with the Delegation Graph exhibit, which hands the relay those endpoints directly.
+- **Chosen-ciphertext security for proxy re-encryption.** Ran Canetti, Susan Hohenberger. Chosen-ciphertext secure proxy re-encryption. Proceedings of the 14th ACM Conference on Computer and Communications Security (CCS), 2007, pp. 185-194. [doi:10.1145/1315245.1315269](https://doi.org/10.1145/1315245.1315269). Observes that earlier proxy re-encryption schemes achieved only semantic security while applications often need security against chosen-ciphertext attacks, and gives a definition and a scheme under the Decisional Bilinear Diffie-Hellman assumption. It is the guarantee this page says neither BBS98 nor AFGH claims, and that the MALFORMED_RK and RK_MISMATCH refusals do not supply.
+- **Full subgroup membership checks.** Tadanori Teruya. A Note on Subgroup Security in Pairing-Based Cryptography. Proceedings of the 5th ACM ASIA Public-Key Cryptography Workshop (APKC), 2018, pp. 35-43. [doi:10.1145/3197507.3197514](https://doi.org/10.1145/3197507.3197514). Gives a concrete example of insecurity when the full subgroup membership check is replaced by a cheaper one, and recommends the full check. Because BLS12-381 is not subgroup-secure, this lab runs the full check, x^r = 1, on a received GT value before raising it to a secret exponent.
 - **HKDF key derivation.** H. Krawczyk, P. Eronen. HMAC-based Extract-and-Expand Key Derivation Function (HKDF). RFC 5869, RFC Editor, 2010. [doi:10.17487/RFC5869](https://doi.org/10.17487/RFC5869). The specification for the HKDF-SHA-256 step in this lab’s hybrid text wrapper. The original proxy-re-encryption papers define the group-level delegation schemes; this KDF belongs to the exhibit’s separately described wrapper.
 - **GCM authenticated encryption.** Morris J. Dworkin. Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC. NIST SP 800-38D, 2007. [doi:10.6028/NIST.SP.800-38D](https://doi.org/10.6028/NIST.SP.800-38D). The authenticated-encryption specification for the AES-256-GCM text wrapper used with both relay constructions. Read its IV and authentication requirements separately from the group-level re-encryption equations.
 
 <!-- END GENERATED FURTHER READING -->
 
-The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [IBE Gate](https://systemslibrarian.github.io/crypto-lab-ibe-gate/)
+- [Pairing Gate](https://systemslibrarian.github.io/crypto-lab-pairing-gate/)
+- [ElGamal Plain](https://systemslibrarian.github.io/crypto-lab-elgamal-plain/)
+- [Threshold Decrypt](https://systemslibrarian.github.io/crypto-lab-threshold-decrypt/)
+- [Envelope KMS](https://systemslibrarian.github.io/crypto-lab-envelope-kms/)
+
+<!-- END GENERATED RELATED DEMOS -->
+
+The page and these two lists share `src/reading.json` and `src/related.json`. Run `npm run reading:write` in the application directory after editing either; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+
+---
+
+*One of the browser demos in the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
+
+*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*

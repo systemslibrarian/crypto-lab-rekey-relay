@@ -16,6 +16,38 @@
     "note": "The 2006 journal publication of the construction used by the second relay example."
   },
   {
+    "label": "Collusion and non-transferability",
+    "citation": "Hui Guo, Zhenfeng Zhang, Jing Xu, Ningyu An. Non-transferable Proxy Re-encryption. The Computer Journal, vol. 62, no. 4, 2018, pp. 490-506.",
+    "doi": "10.1093/comjnl/bxy096",
+    "catalogId": "CL9796",
+    "checkedUtc": "2026-12-23",
+    "note": "Treats the pooling of the Collusion exhibit and the Challenge as a security goal: a proxy colluding with Bob should not be able to pass Alice’s decryption right on unless Bob gives away his own secret key, a property AFGH posed in 2005. The paper gives the first construction, from indistinguishability obfuscation, and shows that a CPA-secure scheme with an error-freeness property cannot have it."
+  },
+  {
+    "label": "Re-encryption keys that reveal the delegation graph",
+    "citation": "Giuseppe Ateniese, Karyn Benson, Susan Hohenberger. Key-Private Proxy Re-encryption. Topics in Cryptology – CT-RSA 2009, Lecture Notes in Computer Science, 2009, pp. 279-294.",
+    "doi": "10.1007/978-3-642-00862-7_19",
+    "catalogId": "CL9857",
+    "checkedUtc": "2026-12-23",
+    "note": "Shows that in earlier proxy re-encryption schemes the proxy can tell from a re-encryption key which two participants it connects, and defines key-private re-encryption keys that hide them. Read it with the Delegation Graph exhibit, which hands the relay those endpoints directly."
+  },
+  {
+    "label": "Chosen-ciphertext security for proxy re-encryption",
+    "citation": "Ran Canetti, Susan Hohenberger. Chosen-ciphertext secure proxy re-encryption. Proceedings of the 14th ACM Conference on Computer and Communications Security (CCS), 2007, pp. 185-194.",
+    "doi": "10.1145/1315245.1315269",
+    "catalogId": "CL9839",
+    "checkedUtc": "2026-12-23",
+    "note": "Observes that earlier proxy re-encryption schemes achieved only semantic security while applications often need security against chosen-ciphertext attacks, and gives a definition and a scheme under the Decisional Bilinear Diffie-Hellman assumption. It is the guarantee this page says neither BBS98 nor AFGH claims, and that the MALFORMED_RK and RK_MISMATCH refusals do not supply."
+  },
+  {
+    "label": "Full subgroup membership checks",
+    "citation": "Tadanori Teruya. A Note on Subgroup Security in Pairing-Based Cryptography. Proceedings of the 5th ACM ASIA Public-Key Cryptography Workshop (APKC), 2018, pp. 35-43.",
+    "doi": "10.1145/3197507.3197514",
+    "catalogId": "CL37173",
+    "checkedUtc": "2026-12-23",
+    "note": "Gives a concrete example of insecurity when the full subgroup membership check is replaced by a cheaper one, and recommends the full check. Because BLS12-381 is not subgroup-secure, this lab runs the full check, x^r = 1, on a received GT value before raising it to a secret exponent."
+  },
+  {
     "label": "HKDF key derivation",
     "citation": "H. Krawczyk, P. Eronen. HMAC-based Extract-and-Expand Key Derivation Function (HKDF). RFC 5869, RFC Editor, 2010.",
     "doi": "10.17487/RFC5869",
