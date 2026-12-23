@@ -76,7 +76,8 @@ for (const width of [390, 1280]) {
     await page.keyboard.press('ArrowLeft');
     await expect(tabs.last()).toBeFocused();
     // The last tab is the student Challenge; two more steps left reach Un-delegate.
-    await expect(tabs.last()).toHaveText('Challenge');
+    // Named by its title alone: the strip's two-digit number is aria-hidden.
+    await expect(tabs.last()).toHaveAccessibleName('Challenge');
     await page.keyboard.press('ArrowLeft');
     await page.keyboard.press('ArrowLeft');
     await page.keyboard.press('Space');
@@ -1016,8 +1017,8 @@ test('[hidden] tabpanels are really hidden — no CSS rule outranks the UA rule'
 
 test('the page states what it is not, in-page', async ({ page }) => {
   await boot(page);
-  // The page-level scoping callout, not a panel's own — it is a direct child of #app.
-  const scope = page.locator('#app > .callout-scope');
+  // The page-level scoping callout, not a panel's own — it is a direct child of <main>, after the exhibits.
+  const scope = page.locator('main > .callout-scope');
   await expect(scope).toContainText('Not production cryptography');
   await expect(scope).toContainText('teaching demo');
   await expect(scope).toContainText('Do not use this code to protect anything');

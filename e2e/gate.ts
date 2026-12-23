@@ -692,7 +692,8 @@ export async function scan(page: Page, label: string): Promise<void> {
   // than WCAG-tagged, so `withTags` alone does not reach them — and this page
   // has the shape they catch: a sticky `<header role="banner">` above a
   // `<div id="app">` holding an `<aside class="cl-hero-why">`, two `<nav>`s
-  // (the shared actions and the tablist wrapper), one `<main>` and a footer.
+  // (the shared actions and the tablist wrapper) and one `<main>`, followed by
+  // Further reading, a third `<nav>` (Related demos) and a footer.
   const wcag = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   const landmarks = await new AxeBuilder({ page })
     .withRules([
@@ -806,7 +807,7 @@ export async function driveAllStates(page: Page, label: string): Promise<void> {
    * the reason nothing here sets `.open` from script.
    *
    * `selector` addresses the `<details>` itself rather than a container, so the
-   * page-level one (a direct child of `#app`) and the per-panel ones use the
+   * page-level one (a direct child of `<main>`) and the per-panel ones use the
    * same helper without a nested-descendant surprise.
    */
   const openDisclosure = async (selector: string, index: number, note: string): Promise<void> => {
@@ -1018,7 +1019,7 @@ export async function driveAllStates(page: Page, label: string): Promise<void> {
   await openDisclosure('#panel-vectors details', 0, 'why there are no scheme KATs');
 
   // ── The page-level scoping disclosure ───────────────────────────────────
-  await openDisclosure('#app > details', 0, 'what this page does NOT prove');
+  await openDisclosure('main > details', 0, 'what this page does NOT prove');
 
   // ── Hover, which persists after a click ─────────────────────────────────
   await page.getByRole('tab', { name: /The Relay/ }).hover();
@@ -1075,7 +1076,7 @@ async function expectAllDisclosuresDriven(page: Page, driven: number): Promise<v
   // them, so `document.querySelectorAll('details')` at any single moment is NOT
   // the population — it is whatever the active tab happens to hold. Walk every
   // tab once and sum, then add the page-level one that lives outside the tabs.
-  let shipped = await page.locator('#app > details').count();
+  let shipped = await page.locator('main > details').count();
   const tabs = ['relay', 'collusion', 'onehop', 'graph', 'undelegate', 'vectors'];
   for (const id of tabs) {
     await page.locator(`#tab-${id}`).click();

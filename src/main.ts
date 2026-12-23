@@ -31,20 +31,21 @@ const lab = new Lab();
 
 interface TabDef {
   id: string;
-  label: string;
+  /** The exhibit's own short name, which is also the tab's accessible name. */
+  title: string;
   render: (host: HTMLElement) => void;
 }
 
 const TABS: TabDef[] = [
-  { id: 'relay', label: '1 · The Relay', render: (h) => renderRelay(lab, h) },
-  { id: 'collusion', label: '2 · Collusion', render: (h) => renderCollusion(lab, h) },
-  { id: 'onehop', label: '3 · One Hop', render: (h) => renderOneHop(lab, h) },
-  { id: 'graph', label: '4 · Delegation Graph', render: (h) => renderGraph(lab, h) },
-  { id: 'undelegate', label: '5 · Un-delegate', render: (h) => renderUndelegate(lab, h) },
-  { id: 'vectors', label: '6 · Vectors', render: () => undefined },
+  { id: 'relay', title: 'The Relay', render: (h) => renderRelay(lab, h) },
+  { id: 'collusion', title: 'Collusion', render: (h) => renderCollusion(lab, h) },
+  { id: 'onehop', title: 'One Hop', render: (h) => renderOneHop(lab, h) },
+  { id: 'graph', title: 'Delegation Graph', render: (h) => renderGraph(lab, h) },
+  { id: 'undelegate', title: 'Un-delegate', render: (h) => renderUndelegate(lab, h) },
+  { id: 'vectors', title: 'Vectors', render: () => undefined },
   // The student Challenge is the last tab. It is mounted once and never drawn again, so a
   // program a student is writing survives a scheme switch and new keys.
-  { id: 'challenge', label: 'Challenge', render: () => undefined },
+  { id: 'challenge', title: 'Challenge', render: () => undefined },
 ];
 
 /** Links that open the Challenge tab. The last two are older names from the catalog. */
@@ -162,30 +163,40 @@ switcher.appendChild(el('p', {
 switcher.appendChild(keyResetStatus);
 app.appendChild(switcher);
 
-// ── Tabs ───────────────────────────────────────────────────────────────────
+// ── Exhibit strip (the tabs) ───────────────────────────────────────────────
 
-const tablist = el('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Rekey Relay exhibits' });
+const tablist = el('div', { class: 'exhibit-strip', role: 'tablist', 'aria-label': 'Rekey Relay exhibits' });
 const panels = el('div');
 const tabButtons = new Map<string, HTMLButtonElement>();
 const panelHosts = new Map<string, HTMLDivElement>();
 const rendered = new Set<string>();
 
 for (const [index, tab] of TABS.entries()) {
-  const b = button(
-    tab.label,
-    () => {
-      setChallengeHash(tab.id === 'challenge');
-      activate(tab.id);
-    },
+  // The two-digit number is hidden from assistive technology, so each tab is named by its title alone.
+  const b = el(
+    'button',
     {
-      class: 'tab-btn',
+      type: 'button',
+      class: 'tab-btn exhibit-strip-item',
       role: 'tab',
       id: `tab-${tab.id}`,
       'aria-selected': false,
       'aria-controls': `panel-${tab.id}`,
       tabindex: '-1',
-    }
+    },
+    [
+      el('span', { class: 'exhibit-strip-num', 'aria-hidden': 'true', text: String(index + 1).padStart(2, '0') }),
+      ` ${tab.title}`,
+    ]
   );
+  b.addEventListener('click', (event) => {
+    setChallengeHash(tab.id === 'challenge');
+    activate(tab.id);
+    // A pointer click brings the panel's top to just under the sticky top bar (its
+    // scroll-margin-top). Enter or Space on a focused tab (detail 0) leaves the page where it
+    // is, so the focused tab stays in view; Tab then moves into the panel.
+    if (event.detail > 0) panelHosts.get(tab.id)!.scrollIntoView({ block: 'start' });
+  });
   tabButtons.set(tab.id, b);
   tablist.appendChild(b);
   b.addEventListener('keydown', (event) => {
@@ -227,11 +238,12 @@ app.appendChild(main);
 
 // ── Persistent proxy view ──────────────────────────────────────────────────
 
-renderProxyView(lab, app);
+renderProxyView(lab, main);
 
-// ── Honest scoping, always visible ─────────────────────────────────────────
+// ── Honest scoping, always visible, at the end of <main> ───────────────────
+// Further reading, Related demos and the scripture footer follow <main> in index.html.
 
-app.appendChild(
+main.appendChild(
   callout(
     'scope',
     el('strong', { text: 'Not production cryptography. ' }),
@@ -239,7 +251,7 @@ app.appendChild(
   )
 );
 
-app.appendChild(
+main.appendChild(
   details(
     'What this page does NOT prove',
     p(
@@ -256,15 +268,6 @@ app.appendChild(
     )
   )
 );
-
-// ── Footer ─────────────────────────────────────────────────────────────────
-
-const footer = el('footer', { class: 'scripture-footer' }, [
-  el('p', {
-    text: 'So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31',
-  }),
-]);
-document.body.appendChild(footer);
 
 // ── Behaviour ──────────────────────────────────────────────────────────────
 

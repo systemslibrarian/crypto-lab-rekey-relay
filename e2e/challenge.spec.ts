@@ -86,7 +86,8 @@ test.describe('Python Challenge in this lab', () => {
   test('the Challenge is the last tab, survives a scheme switch and opens from every link', async ({ page }) => {
     await page.goto('.');
     const tab = page.getByRole('tab').last();
-    await expect(tab).toHaveText('Challenge');
+    // Named by its title alone: the strip's two-digit number is aria-hidden.
+    await expect(tab).toHaveAccessibleName('Challenge');
     await expect(tab).toHaveAttribute('aria-controls', 'panel-challenge');
     await expect(page.locator('#panel-challenge')).toHaveAttribute('aria-labelledby', 'tab-challenge');
     // The callout opens the tab and scrolls to the panel below the sticky top bar.

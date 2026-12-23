@@ -51,7 +51,7 @@ test('The scheme switch states which exhibits it controls', async ({ page }) => 
   await expect(afgh).toHaveAttribute('aria-pressed', 'true');
   await expect(afgh).toBeFocused();
   await expect(scope).toHaveText(expected);
-  await expect(page.getByRole('tab', { name: '1 · The Relay' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', { name: 'The Relay' })).toHaveAttribute('aria-selected', 'true');
   const scan = await new AxeBuilder({ page }).include('#scheme-switcher')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
