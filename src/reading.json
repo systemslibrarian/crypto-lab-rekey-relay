@@ -21,7 +21,7 @@
     "doi": "10.1093/comjnl/bxy096",
     "catalogId": "CL9796",
     "checkedUtc": "2026-12-23",
-    "note": "Treats the pooling of the Collusion exhibit and the Challenge as a security goal: a proxy colluding with Bob should not be able to pass Alice’s decryption right on unless Bob gives away his own secret key, a property AFGH posed in 2005. The paper gives the first construction, from indistinguishability obfuscation, and shows that a CPA-secure scheme with an error-freeness property cannot have it."
+    "note": "Asks for the property that the Collusion exhibit and the Challenge show these two schemes lack: a proxy colluding with Bob should not be able to pass Alice’s decryption right on unless Bob gives away his own secret key. AFGH posed this non-transferability in 2005, and the Collusion and Un-delegate tabs note that no scheme in their table has it; the paper gives the first construction, from indistinguishability obfuscation, and shows that a CPA-secure scheme with an error-freeness property cannot have it."
   },
   {
     "label": "Re-encryption keys that reveal the delegation graph",
