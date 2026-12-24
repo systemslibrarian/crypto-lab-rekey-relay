@@ -67,6 +67,10 @@ r − 1.
 `run_game.py` prints what happened in each game, then your success rate with a 95% interval.
 Add `--trials 20` to play more games.
 
+As on the page, your program runs in its own Python process and gets only the methods of the oracle.
+The secret values stay in the other process. Your program may use 4 seconds for each game. An error, a
+broken rule or more time than that ends the whole run, and the stopped game is not a win and not a loss.
+
 ## What is in the kit
 
 - `starters/`: programs for you to finish.
@@ -74,6 +78,7 @@ Add `--trials 20` to play more games.
 - `oracle.py`: the game, its rules and the checks. Read its first comment to see how the kit
   decides which key opens which ciphertext.
 - `run_game.py`: plays the games and counts the wins.
+- `labkit/separate_process.py`: runs your program in its own process.
 - `labkit/`: the BLS12-381 point arithmetic and small helper functions. You do not need to
   read it.
 - `tests/` and `fixtures/`: checks for the kit itself. Run them with

@@ -182,7 +182,7 @@ The Playwright suites build the site and serve it on port 4699 before running, s
 ---
 ## Build & Verify
 
-**229 tests, all passing**, and none of them skipped: 156 unit tests, 12 Python kit tests, 47 claims tests and 14 Challenge browser tests. The accessibility gate runs on top of them.
+**236 tests, all passing**, and none of them skipped: 156 unit tests, 19 Python kit tests, 47 claims tests and 14 Challenge browser tests. The accessibility gate runs on top of them.
 
 **156 unit tests** (`npm test`, Vitest):
 
@@ -199,7 +199,7 @@ The Playwright suites build the site and serve it on port 4699 before running, s
 | `test/rekey-collusion.test.ts` | 10 tests for the Challenge game: what `info()` discloses, the py_ecc fixture and the published generator encodings, the BBS98 division winning fresh games and the product losing, the AFGH weak key opening only the level-2 copy, new keys and new mail per game, each win condition on its own, every explanation, every refusal and limit, and the record. |
 | `test/revocation-evidence.test.ts`, `test/noble-audit.test.ts`, `test/lab-refresh.test.ts` | 3, 2 and 1 tests: the revocation verdict reports relay refusal and retained readback separately, the pinned @noble version is stated against its latest audit, and an interrupted key refresh leaves the previous keys intact. |
 
-**12 Python kit tests** (`npm run test:python`, also the first half of `npm test`): the published curve vectors and the py_ecc fixture, what `info()` discloses, `scale_g2`, each win condition, the titles, every refusal and limit, the solutions, starters and controls, and `run_game.py` as a command.
+**19 Python kit tests** (`npm run test:python`, also the first half of `npm test`): the published curve vectors and the py_ecc fixture, what `info()` discloses, `scale_g2`, each win condition, the titles, every refusal and limit, the solutions, starters and controls, and `run_game.py` as a command.
 
 **14 Challenge browser tests** (`e2e/challenge.spec.ts`, run by `npm run test:e2e` together with the claims): the panel’s layout and place as the last tab, the old link names, the BBS98 solution, starter and control measured in the page, the AFGH exercise losing with the right result, misuse, timeouts, a Python load failure, shared links, a program surviving a scheme switch, and axe at three widths. `npm run test:challenge-mutations` applies 43 deliberate mistakes to the game file and requires the named unit test to fail for each.
 
