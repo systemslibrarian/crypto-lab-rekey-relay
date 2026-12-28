@@ -231,7 +231,7 @@ Measured in Chromium on a 2023 Apple laptop, averaged over repeated runs after w
 
 BBS98 is roughly three to ten times faster than AFGH per operation, and gives up the delegator's private key to a single collusion. That is the trade in one line.
 
-Ciphertext sizes follow the same shape. A BBS98 ciphertext is 96 bytes of group elements (two compressed G1 points); an AFGH level-2 ciphertext is 624 (one G1 point plus one GT element); an AFGH level-1 ciphertext is 1152 (two GT elements). GT elements are large because Fp12 has no standardized compressed form. On top of each sits the AES-GCM payload: a 12-byte nonce, the plaintext, and a 16-byte tag.
+Ciphertext sizes follow the same shape. A BBS98 ciphertext is 96 bytes of group elements (two compressed G1 points); an AFGH level-2 ciphertext is 624 (one G1 point plus one GT element); an AFGH level-1 ciphertext is 1152 (two GT elements). GT elements are large because Fp12 has no standardized compressed form. The AES-GCM payload adds a 12-byte nonce, ciphertext the same length as the UTF-8 plaintext, and a 16-byte authentication tag.
 
 ---
 

@@ -147,10 +147,11 @@ export function buildLedger(scheme: Scheme, stage: Stage): HTMLDivElement {
       { text: 'M', kind: 'plain' },
       op('·'),
       { text: 'Z', kind: 'plain' },
-      op('^'),
+      op('^('),
       { text: 'a1', kind: 'a' },
       op('·'),
       { text: 'k', kind: 'k' },
+      op(')'),
     ], 'never touched by the proxy')
   );
   if (stage === 'encrypted') {
@@ -170,40 +171,43 @@ export function buildLedger(scheme: Scheme, stage: Stage): HTMLDivElement {
         { text: 'k', kind: 'k' },
         { text: ',', kind: 'op' },
         { text: 'g2', kind: 'plain' },
-        op('^'),
+        op('^('),
         { text: 'a1', kind: 'a', arrive: true },
         op('·'),
         { text: 'b2', kind: 'b', arrive: true },
+        op(')'),
         { text: ')', kind: 'op' },
       ], 'rk = g2^(a1 · b2)')
     );
     add(
       row('alpha — key', [
         { text: 'Z', kind: 'plain' },
-        op('^'),
+        op('^('),
         { text: 'a1', kind: 'a', arrive: true },
         op('·'),
         { text: 'b2', kind: 'b', arrive: true },
         op('·'),
         { text: 'k', kind: 'k' },
+        op(')'),
       ], 'in GT — level 1, terminal')
     );
   } else {
     add(
       row('alpha — key', [
         { text: 'Z', kind: 'plain' },
-        op('^'),
+        op('^('),
         { text: 'a1', kind: 'a' },
         op('·'),
         { text: 'b2', kind: 'b' },
         op('·'),
         { text: 'k', kind: 'k' },
+        op(')'),
       ])
     );
     add(
       row('Bob applies b2⁻¹', [
         { text: 'Z', kind: 'plain' },
-        op('^'),
+        op('^('),
         { text: 'a1', kind: 'a' },
         op('·'),
         { text: 'b2', kind: 'b', cancel: true },
@@ -212,6 +216,7 @@ export function buildLedger(scheme: Scheme, stage: Stage): HTMLDivElement {
         op('·'),
         { text: 'b2', kind: 'b', cancel: true },
         op('⁻¹'),
+        op(')'),
       ], '= Z^(a1·k), the blinding factor in beta')
     );
   }
@@ -228,7 +233,7 @@ export function ledgerCaption(scheme: Scheme, stage: Stage): string {
     return 'Scaling c2 by b⁻¹ recovers [k]g. Bob subtracts that point from c1 to recover M.';
   }
   if (stage === 'encrypted')
-    return 'The key half is g1^k and contains no sender secret exponent. This source-group element is the input to the relay pairing.';
+    return 'M is a random group element used to derive the key that encrypts your text. The key half is g1^k and contains no sender secret exponent. This source-group element is the input to the relay pairing.';
   if (stage === 'transformed')
     return 'The pairing combines k with a1·b2 and returns a level-1 result in GT. A further relay call requires a level-2 component in G1.';
   return 'Bob cancels the b2 he contributed, leaving Z^(a1·k) — exactly the factor blinding M in the message half.';

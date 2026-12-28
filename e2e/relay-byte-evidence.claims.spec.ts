@@ -56,3 +56,28 @@ test('The scheme switch states which exhibits it controls', async ({ page }) => 
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('The AFGH ledger groups exponent products and reads back an ordinary message', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./');
+  await page.getByRole('button', { name: 'AFGH (2005)' }).press('Enter');
+  const panel = page.locator('#panel-relay');
+  const result = panel.getByRole('region', { name: 'Relay result' });
+  const expression = (label: string) => panel.getByText(label, { exact: true })
+    .locator('xpath=following-sibling::*[1]');
+  await panel.getByRole('textbox', { name: 'Message Alice is encrypting' }).fill('Café 🧪');
+  await panel.getByRole('button', { name: /Alice encrypts/ }).press('Enter');
+  await expect(expression('beta — message')).toContainText('M·Z^(a1·k)');
+  await expect(panel.getByText(/M is a random group element/)).toBeVisible();
+  await panel.getByRole('button', { name: /Alice issues rk/ }).press('Enter');
+  await panel.getByRole('button', { name: /Proxy transforms/ }).press('Enter');
+  await expect(expression('pairing')).toContainText('e(g1^k,g2^(a1·b2))');
+  await expect(expression('alpha — key')).toContainText('Z^(a1·b2·k)');
+  await expect(result).toContainText('the message half did not move');
+  await panel.getByRole('button', { name: /Bob decrypts/ }).press('Enter');
+  await expect(expression('Bob applies b2⁻¹')).toContainText('Z^(a1·b2·k·b2⁻¹)');
+  await expect(result).toContainText('10 UTF-8 bytes in, 10 UTF-8 bytes out');
+  const scan = await new AxeBuilder({ page }).include('#panel-relay')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
