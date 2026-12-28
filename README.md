@@ -174,7 +174,7 @@ npm run dev        # http://localhost:5173/crypto-lab-rekey-relay/
 npm test           # the Python kit's tests, then the unit and correctness suite
 npm run build      # tsc --noEmit && vite build
 npm run test:a11y  # the axe WCAG 2.1 A/AA gate, against the production build
-npm run test:e2e   # the claims suite
+npm run test:e2e   # the claims and Challenge suites
 ```
 
 The Playwright suites build the site and serve it on port 4699 before running, so what they test is what ships. First run needs `npx playwright install chromium`.
@@ -182,7 +182,7 @@ The Playwright suites build the site and serve it on port 4699 before running, s
 ---
 ## Build & Verify
 
-**236 tests, all passing**, and none of them skipped: 156 unit tests, 19 Python kit tests, 47 claims tests and 14 Challenge browser tests. The accessibility gate runs on top of them.
+**241 tests, all passing**, and none of them skipped: 156 unit tests, 19 Python kit tests, 52 claims tests and 14 Challenge browser tests. Three accessibility walks run on top of them: desktop, 380px and 280px.
 
 **156 unit tests** (`npm test`, Vitest):
 
@@ -203,7 +203,7 @@ The Playwright suites build the site and serve it on port 4699 before running, s
 
 **14 Challenge browser tests** (`e2e/challenge.spec.ts`, run by `npm run test:e2e` together with the claims): the panel’s layout and place as the last tab, the old link names, the BBS98 solution, starter and control measured in the page, the AFGH exercise losing with the right result, misuse, timeouts, a Python load failure, shared links, a program surviving a scheme switch, and axe at three widths. `npm run test:challenge-mutations` applies 43 deliberate mistakes to the game file and requires the named unit test to fail for each.
 
-**47 claims tests** (`npm run test:e2e`, Playwright) — does the page tell the truth? Each one compares two values the page printed, or re-derives its claim by a different route than the source takes. The BBS98 collusion is re-derived with a **hand-rolled extended-Euclid inverse** rather than the library the page uses; the AFGH weak key is checked two ways from the page's own printed `rk` and `b2` — once by scaling the point, and once through the pairing identity `e(g1, rk) = e(g1, weak)^b2`, which shares no expression with the source at all, with a negative control so it cannot pass trivially; the plaintext-exposure claim is re-derived by hex-searching everything the page rendered, with a positive control. Every failure code is driven, checked for naming its actual cause, cross-checked against the exported `FAILURE_CODES` enumeration and against the proxy's own journal entry for the same event; one test asserts the set of codes reachable from the page is exactly the set the source declares, so a code cannot be declared and unreachable or shown and undeclared. Retirement and no-op guards are covered both ways.
+**52 claims tests** (`npm run test:e2e`, Playwright; `e2e/claims.spec.ts` and the four `e2e/*.claims.spec.ts` files) — does the page tell the truth? Most of them compare two values the page printed, or re-derive a claim by a different route than the source takes. The BBS98 collusion is re-derived with a **hand-rolled extended-Euclid inverse** rather than the library the page uses; the AFGH weak key is checked two ways from the page's own printed `rk` and `b2` — once by scaling the point, and once through the pairing identity `e(g1, rk) = e(g1, weak)^b2`, which shares no expression with the source at all, with a negative control so it cannot pass trivially; the plaintext-exposure claim is re-derived by hex-searching everything the page rendered, with a positive control. Every failure code is driven, checked for naming its actual cause, cross-checked against the exported `FAILURE_CODES` enumeration and against the proxy's own journal entry for the same event; one test asserts the set of codes reachable from the page is exactly the set the source declares, so a code cannot be declared and unreachable or shown and undeclared. Retirement and no-op guards are covered both ways.
 
 **The accessibility gate** (`npm run test:a11y`) scans the production build across every driven state — both schemes end to end, all six exhibits, the Challenge tab with a finished and a stopped run, all five failure codes, the retirement and reset states, a full key regeneration, three hover states and three focus rings — at desktop width and again at 380px. Every `<details>` on the page is opened through its own summary, and the drive counts them against the number the page ships, so adding a disclosure without adding a scan fails the gate. Zero axe violations, zero unexplained `incomplete` results, plus four oracles axe does not have: arithmetic composite-aware contrast, non-text contrast (WCAG 1.4.11), reflow (1.4.10), and keyboard reachability of every scroll region. `e2e/nontext-baseline.ts` is **empty**, which is the terminal state of the ratchet: six real defects were fixed rather than listed.
 
